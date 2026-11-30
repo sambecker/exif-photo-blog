@@ -69,30 +69,33 @@ export const fetchImageUrlSafely = (url: string) =>
 // large embedded thumbnails and XMP packets.
 const MAX_EXIF_HEADER_BYTES = 4 * 1024 * 1024;
 
-// Fetch the bytes needed to parse image metadata. Metadata-only reads start
-// with a bounded header fetch and fall back to a full bounded fetch when the
-// header is insufficient (e.g. metadata beyond the cut-off, or the image
-// dimensions are missing).
+const isJpegExtension = (extension?: string) =>
+  extension?.toLowerCase() === 'jpg' || extension?.toLowerCase() === 'jpeg';
+
+// Fetch the bytes needed to parse image metadata. Header reads start with a
+// bounded header fetch and fall back to a full bounded fetch when the header
+// is insufficient (e.g. metadata beyond the cut-off, or the image dimensions
+// are missing). `isComplete` is false when only the header was read, so
+// callers never treat a partial file as the full image.
 const fetchMetadataBytes = async (
   url: string,
-  metadataOnly: boolean,
-): Promise<ArrayBuffer> => {
-  if (!metadataOnly) {
-    return fetchImageUrlSafely(url);
-  }
-  const header = await fetchUrlHeader(url, MAX_EXIF_HEADER_BYTES);
-  try {
-    const parser = ExifParserFactory.create(Buffer.from(header));
-    parser.enableBinaryFields(false);
-    const parsed = parser.parse();
-    if (parsed?.imageSize?.width && parsed?.imageSize?.height) {
-      return header;
+  useHeaderFetch: boolean,
+): Promise<{ bytes: ArrayBuffer, isComplete: boolean }> => {
+  if (useHeaderFetch) {
+    const header = await fetchUrlHeader(url, MAX_EXIF_HEADER_BYTES);
+    try {
+      const parser = ExifParserFactory.create(Buffer.from(header));
+      parser.enableBinaryFields(false);
+      const parsed = parser.parse();
+      if (parsed?.imageSize?.width && parsed?.imageSize?.height) {
+        return { bytes: header, isComplete: false };
+      }
+    } catch {
+      // The header was cut off before the end of the metadata; fall back to
+      // the full bounded fetch below.
     }
-  } catch {
-    // The header was cut off before the end of the metadata; fall back to
-    // the full bounded fetch below.
   }
-  return fetchImageUrlSafely(url);
+  return { bytes: await fetchImageUrlSafely(url), isComplete: true };
 };
 
 export const extractImageDataFromBlobPath = async (
@@ -103,6 +106,7 @@ export const extractImageDataFromBlobPath = async (
     updateColorFields = true,
     lookupLocation,
     refreshOmRecipe = false,
+    metadataOnly = false,
   }: {
     includeInitialPhotoFields?: boolean
     generateBlurData?: boolean
@@ -111,6 +115,9 @@ export const extractImageDataFromBlobPath = async (
     lookupLocation?: boolean
     // Refresh known OM photos even if the source lost its camera tags.
     refreshOmRecipe?: boolean
+    // Read only the leading bytes of JPEGs when the caller needs metadata
+    // alone (no pixel processing, and no `fileBytes` reuse downstream)
+    metadataOnly?: boolean
   } = {},
 ): Promise<{
   blobId?: string
@@ -138,15 +145,20 @@ export const extractImageDataFromBlobPath = async (
   let shouldStripGpsData = false;
   let error: string | undefined;
 
-  const metadataOnly = !generateBlurData && !generateResizedImage;
+  const useHeaderFetch =
+    metadataOnly &&
+    !generateBlurData &&
+    !generateResizedImage &&
+    isJpegExtension(extension);
 
-  const fileBytes = blobPath
-    ? await fetchMetadataBytes(url, metadataOnly)
+  const fetched = blobPath
+    ? await fetchMetadataBytes(url, useHeaderFetch)
       .catch(e => {
         error = `Error fetching image from ${url}: "${e.message}"`;
         return undefined;
       })
     : undefined;
+  const fileBytes = fetched?.bytes;
 
   try {
     if (fileBytes) {
@@ -259,7 +271,8 @@ export const extractImageDataFromBlobPath = async (
     },
     imageResizedBase64,
     shouldStripGpsData,
-    fileBytes,
+    // Only hand back the full file, never a header-only read
+    fileBytes: fetched?.isComplete ? fileBytes : undefined,
     error,
   };
 };

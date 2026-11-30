@@ -571,7 +571,9 @@ export const getExifDataAction = async (
   url: string,
 ): Promise<Partial<PhotoFormData>> =>
   runAuthenticatedAdminServerAction(async () => {
-    const { formDataFromExif } = await extractImageDataFromBlobPath(url);
+    const { formDataFromExif } = await extractImageDataFromBlobPath(url, {
+      metadataOnly: true,
+    });
     if (formDataFromExif) {
       return formDataFromExif;
     } else {
