@@ -36,7 +36,7 @@ import { convertExifToFormData } from './form/server';
 import { getColorFieldsForPhotoForm } from './color/server';
 import exifr from 'exifr';
 import { getCompatibleExifValue } from '@/utility/exif';
-import { fetchUrlWithByteLimit } from '@/utility/fetch';
+import { fetchUrlHeader, fetchUrlWithByteLimit } from '@/utility/fetch';
 import { getPlaceFromCoordinates } from '@/platforms/google-places';
 import {
   isOmSystemCamera,
@@ -63,6 +63,37 @@ const IMAGE_QUALITY_DEFAULT = 80;
 // photos fail fast instead of exhausting serverless memory
 export const fetchImageUrlSafely = (url: string) =>
   fetchUrlWithByteLimit(url, MAX_PHOTO_UPLOAD_SIZE_IN_BYTES);
+
+// EXIF, XMP, and MakerNote data live in the leading bytes of an image, so a
+// metadata-only read does not need the full file. Kept generous to cover
+// large embedded thumbnails and XMP packets.
+const MAX_EXIF_HEADER_BYTES = 4 * 1024 * 1024;
+
+// Fetch the bytes needed to parse image metadata. Metadata-only reads start
+// with a bounded header fetch and fall back to a full bounded fetch when the
+// header is insufficient (e.g. metadata beyond the cut-off, or the image
+// dimensions are missing).
+const fetchMetadataBytes = async (
+  url: string,
+  metadataOnly: boolean,
+): Promise<ArrayBuffer> => {
+  if (!metadataOnly) {
+    return fetchImageUrlSafely(url);
+  }
+  const header = await fetchUrlHeader(url, MAX_EXIF_HEADER_BYTES);
+  try {
+    const parser = ExifParserFactory.create(Buffer.from(header));
+    parser.enableBinaryFields(false);
+    const parsed = parser.parse();
+    if (parsed?.imageSize?.width && parsed?.imageSize?.height) {
+      return header;
+    }
+  } catch {
+    // The header was cut off before the end of the metadata; fall back to
+    // the full bounded fetch below.
+  }
+  return fetchImageUrlSafely(url);
+};
 
 export const extractImageDataFromBlobPath = async (
   blobPath: string, {
@@ -107,8 +138,10 @@ export const extractImageDataFromBlobPath = async (
   let shouldStripGpsData = false;
   let error: string | undefined;
 
+  const metadataOnly = !generateBlurData && !generateResizedImage;
+
   const fileBytes = blobPath
-    ? await fetchImageUrlSafely(url)
+    ? await fetchMetadataBytes(url, metadataOnly)
       .catch(e => {
         error = `Error fetching image from ${url}: "${e.message}"`;
         return undefined;
