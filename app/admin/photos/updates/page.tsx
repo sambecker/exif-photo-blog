@@ -10,8 +10,6 @@ export default async function AdminUpdatesPage() {
   await connection();
 
   const photos = await getPhotosInNeedOfUpdate()
-    // Blur data is omitted to keep large lists lightweight
-    .then(photos => photos.map(photo => ({ ...photo, blurData: undefined })))
     .catch(() => []);
 
   return (
