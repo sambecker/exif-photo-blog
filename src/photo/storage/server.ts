@@ -24,8 +24,16 @@ export const storeOptimizedPhotosForUrl = async (
     : await fetchImageUrlSafely(url);
   const { fileNameBase } = getFileNamePartsFromStorageUrl(url);
   const optimizedPhotoFileMeta = getOptimizedPhotoFileMeta(fileNameBase);
-  for (const { fileName, size, quality } of optimizedPhotoFileMeta) {
-    await putFile(await resizeImageToBytes(fileBytes, size, quality), fileName);
+  for (const {
+    fileName,
+    size,
+    quality,
+    withoutEnlargement,
+  } of optimizedPhotoFileMeta) {
+    await putFile(
+      await resizeImageToBytes(fileBytes, size, quality, withoutEnlargement),
+      fileName,
+    );
   }
   return url;
 };

@@ -104,6 +104,12 @@ import {
 } from '@/app/layout-metrics';
 import { getOptimizedPhotoUrlForManipulation } from '../storage';
 import {
+  getOptimizedFileName,
+  getOptimizedUrl,
+  OPTIMIZED_FILE_SIZES,
+} from '../storage/optimized';
+import { TiWarningOutline } from 'react-icons/ti';
+import {
   getFileNamePartsFromStorageUrl,
   StorageListResponse,
 } from '@/platforms/storage';
@@ -292,6 +298,31 @@ export default function PhotoForm({
     return dates[0];
   }, [optimizedGeneratedAtOverride, photoStorageUrls]);
 
+  // Expected optimized files are listed even when missing from storage
+  const photoStorageFiles = useMemo(() => {
+    const files = photoStorageUrls.map(file => ({ ...file, isMissing: false }));
+    const isOptimized = ({ url }: { url: string }) =>
+      Boolean(getFileNamePartsFromStorageUrl(url).fileModifier);
+    if (!url || !files.some(isOptimized)) { return files; }
+    const { urlBase, fileNameBase } = getFileNamePartsFromStorageUrl(url);
+    const optimizedFiles = OPTIMIZED_FILE_SIZES.map(({ suffix }) => {
+      const fileName = getOptimizedFileName({ fileNameBase, suffix });
+      return files.find(file =>
+        getFileNamePartsFromStorageUrl(file.url).fileName === fileName) ?? {
+        url: getOptimizedUrl({ urlBase, fileNameBase, suffix }),
+        fileName,
+        size: undefined,
+        isMissing: !optimizedGeneratedAtOverride,
+      };
+    });
+    return [
+      ...files.filter(file => !isOptimized(file)),
+      ...optimizedFiles,
+      ...files.filter(file =>
+        isOptimized(file) && !optimizedFiles.includes(file)),
+    ];
+  }, [url, photoStorageUrls, optimizedGeneratedAtOverride]);
+
   const regenerateOptimizedFiles = useCallback(() => {
     if (!formData.id) { return; }
     setIsRegeneratingOptimized(true);
@@ -465,16 +496,22 @@ export default function PhotoForm({
           : photoStorageUrls.length > 1
             ? <SmallDisclosure label={
               <span className="inline-flex items-center gap-1.5">
-                <TbFiles className={clsx(
-                  'shrink-0 text-[16px]',
-                  'translate-[-1px] translate-y-[0.5px]',
-                  'text-medium',
-                )} />
+                {photoStorageFiles.some(({ isMissing }) => isMissing)
+                  ? <TiWarningOutline size={16} className={clsx(
+                    'shrink-0',
+                    'translate-[-1px] translate-y-[0.5px]',
+                    'text-warning',
+                  )} />
+                  : <TbFiles className={clsx(
+                    'shrink-0 text-[16px]',
+                    'translate-[-1px] translate-y-[0.5px]',
+                    'text-medium',
+                  )} />}
                 Optimized file set
               </span>
             }>
               <div className="space-y-1">
-                {photoStorageUrls.map(({ url, size }) => {
+                {photoStorageFiles.map(({ url, size, isMissing }) => {
                   const {
                     fileName,
                     fileModifier,
@@ -490,18 +527,31 @@ export default function PhotoForm({
                         color="dim"
                         className="shrink-0 translate-y-[1px]"
                       />
-                      : <TbPhoto className={clsx(
-                        'shrink-0 translate-y-[1px] text-medium',
-                      )} />}
-                    <Link
-                      href={url}
-                      target="_blank"
-                      className="truncate"
-                    >
-                      {fileName}
-                    </Link>
+                      : isMissing
+                        ? <TiWarningOutline
+                          size={16}
+                          className={clsx(
+                            'shrink-0 -mx-px translate-y-[1px] text-medium',
+                          )}
+                        />
+                        : <TbPhoto className={clsx(
+                          'shrink-0 translate-y-[1px] text-medium',
+                        )} />}
+                    {isMissing
+                      ? <span className="truncate">
+                        {fileName}
+                      </span>
+                      : <Link
+                        href={url}
+                        target="_blank"
+                        className="truncate"
+                      >
+                        {fileName}
+                      </Link>}
                     <span className="shrink-0 whitespace-nowrap text-dim">
-                      {isOptimized && isRegeneratingOptimized ? '—' : size}
+                      {isOptimized && isRegeneratingOptimized
+                        ? '—'
+                        : isMissing ? 'Missing' : size ?? '—'}
                       {/* Show dimensions for original file when available */}
                       {!isOptimized && formData.width && formData.height &&
                         ` @ ${formData.width}×${formData.height}`}

@@ -95,6 +95,7 @@ import {
 } from '@/album/server';
 import { addPhotoAlbumIds } from '@/album/query';
 import {
+  doesPhotoUrlHaveLargestOptimizedFile,
   getOptimizedPhotoFileMeta,
   getStorageUrlsForPhoto,
 } from './storage';
@@ -645,6 +646,12 @@ const syncPhoto = async (
           urlToDelete = photo.url;
           photo.url = url;
         }
+      } else if (
+        fileBytes &&
+        !await doesPhotoUrlHaveLargestOptimizedFile(photo.url)
+      ) {
+        // Add newly introduced sizes without changing storage urls
+        await storeOptimizedPhotosForUrl(photo.url, fileBytes);
       }
 
       const {

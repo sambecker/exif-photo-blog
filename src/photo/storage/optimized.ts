@@ -1,4 +1,3 @@
-import type { NextImageSize } from '@/platforms/next-image';
 import { getFileNamePartsFromStorageUrl } from '@/platforms/storage/url';
 
 // Kept free of storage SDK imports so client components can resolve urls
@@ -7,7 +6,6 @@ export const PREFIX_PHOTO = 'photo';
 
 const EXTENSION_OPTIMIZED = 'jpg';
 
-// For the time being, make compatible with `next/image` sizes
 export const OPTIMIZED_FILE_SIZES = [{
   suffix: 'sm',
   size: 200,
@@ -20,10 +18,18 @@ export const OPTIMIZED_FILE_SIZES = [{
   suffix: 'lg',
   size: 1080,
   quality: 80,
+}, {
+  // Source for `next/image` re-encoding, so quality is kept high,
+  // with headroom for full-frame layouts up to 1280px wide at 2x
+  suffix: 'xl',
+  size: 2560,
+  quality: 92,
+  withoutEnlargement: true,
 }] as const satisfies {
   suffix: string
-  size: NextImageSize
+  size: number
   quality: number
+  withoutEnlargement?: boolean
 }[];
 
 export type OptimizedSuffix =
@@ -49,15 +55,11 @@ export const getOptimizedUrl =({
 }) =>
   `${urlBase}/${getOptimizedFileName({ fileNameBase, suffix })}`;
 
-const MAX_OPTIMIZED_THUMBNAIL_SIZE = 640;
-
 export const resolveOptimizedPhotoUrlForSize = (
   url: string,
   maxWidth: number,
 ): string | undefined => {
-  if (!(maxWidth > 0) || maxWidth > MAX_OPTIMIZED_THUMBNAIL_SIZE) {
-    return undefined;
-  }
+  if (!(maxWidth > 0)) { return undefined; }
   const match = OPTIMIZED_FILE_SIZES.find(({ size }) => size >= maxWidth);
   if (!match) { return undefined; }
   const { urlBase, fileNameBase } = getFileNamePartsFromStorageUrl(url);
