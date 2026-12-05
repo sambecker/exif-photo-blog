@@ -1,5 +1,8 @@
 import { descriptionForPhoto, Photo } from '@/photo';
-import { getTakenAtOffsetMsForForm } from '@/photo/form';
+import {
+  convertFormDataToPhotoDbInsert,
+  getTakenAtOffsetMsForForm,
+} from '@/photo/form';
 
 const PHOTO: Partial<Photo> = {
   takenAt: new Date('2025-01-01 12:00:00'),
@@ -53,5 +56,20 @@ describe('Should track taken-at offset in form', () => {
       takenAt: '2026-10-20T20:20:09.384Z',
       takenAtNaive: '2026-10-10 20:09:09',
     }, -6 * HOUR)).toBeUndefined();
+  });
+});
+
+describe('digital zoom form conversion', () => {
+  it('keeps fractional and integer ratios at or above 1×', () => {
+    expect(convertFormDataToPhotoDbInsert({ digitalZoomRatio: '1.4' })
+      .digitalZoomRatio).toBe(1.4);
+    expect(convertFormDataToPhotoDbInsert({ digitalZoomRatio: '2' })
+      .digitalZoomRatio).toBe(2);
+  });
+  it('drops inactive or invalid ratios', () => {
+    for (const digitalZoomRatio of ['', '0', '-2', 'NaN', 'Infinity', '2x']) {
+      expect(convertFormDataToPhotoDbInsert({ digitalZoomRatio })
+        .digitalZoomRatio).toBeUndefined();
+    }
   });
 });

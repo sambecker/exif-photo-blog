@@ -4,6 +4,7 @@ import {
 } from '@/utility/exif';
 import { OrientationTypes } from 'ts-exif-parser';
 import {
+  formatDigitalZoomRatio,
   formatExposureTime,
   formatExposureCompensation,
 } from '@/utility/exif-format';
@@ -62,6 +63,14 @@ describe('EXIF', () => {
     });
   });
   describe('formats', () => {
+    it('digital zoom ratio', () => {
+      expect(formatDigitalZoomRatio(2)).toBe('2×');
+      expect(formatDigitalZoomRatio(1.4)).toBe('1.4×');
+      expect(formatDigitalZoomRatio(1)).toBe(undefined);
+      expect(formatDigitalZoomRatio(0)).toBe(undefined);
+      expect(formatDigitalZoomRatio(undefined)).toBe(undefined);
+      expect(formatDigitalZoomRatio(NaN)).toBe(undefined);
+    });
     it('exposure time', () => {
       expect(formatExposureTime(0)).toBe(undefined);
       expect(formatExposureTime(undefined)).toBe(undefined);
