@@ -234,6 +234,16 @@ const FORM_METADATA = (
       return validationMessage;
     },
   },
+  lensMake: {
+    section: 'exif',
+    label: 'lens make',
+    ...tagOptionsForAutocomplete(lensMakeOptions),
+  },
+  lensModel: {
+    section: 'exif',
+    label: 'lens model',
+    ...tagOptionsForAutocomplete(lensModelOptions),
+  },
   focalLength: {
     section: 'exif',
     label: 'focal length',
@@ -245,16 +255,6 @@ const FORM_METADATA = (
   digitalZoomRatio: {
     section: 'exif',
     label: 'digital zoom ratio',
-  },
-  lensMake: {
-    section: 'exif',
-    label: 'lens make',
-    ...tagOptionsForAutocomplete(lensMakeOptions),
-  },
-  lensModel: {
-    section: 'exif',
-    label: 'lens model',
-    ...tagOptionsForAutocomplete(lensModelOptions),
   },
   fNumber: { section: 'exif', label: 'aperture' },
   iso: { section: 'exif', label: 'ISO' },
