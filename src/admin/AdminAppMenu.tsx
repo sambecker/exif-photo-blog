@@ -37,6 +37,7 @@ import IconEdit from '@/components/icons/IconEdit';
 import { HEIGHT_CLASS } from '@/components/switcher/SwitcherItem';
 import { TbSquareRoundedCheck, TbSquareRoundedX } from 'react-icons/tb';
 import useClearCache from './useClearCache';
+import { SHOW_ADMIN_NAV_UPDATE_INDICATOR } from '@/app/config';
 
 const labelWithTrailingEllipsis = (text: string) => {
   const match = text.match(/^(.*?)\s*(\.{3}|…)\s*$/);
@@ -263,19 +264,32 @@ export default function AdminAppMenu({
     [sectionUpload, sectionMain, sectionSignOut]
   , [sectionUpload, sectionMain, sectionSignOut]);
 
+  const showUpdateIndicator =
+    SHOW_ADMIN_NAV_UPDATE_INDICATOR &&
+    photosCountNeedSync > 0;
+
   return (
     <SwitcherItemMenu
       {...{ isOpen, setIsOpen }}
-      icon={<div className={`w-full ${HEIGHT_CLASS} overflow-hidden`}>
-        <div className={clsx(
-          'relative flex flex-col items-center gap-2',
-          // Closed: show up arrow; open: slide to down
-          // (icon 24px + gap 8px; center in 32px viewport)
-          'translate-y-[-28px]',
-        )}>
-          <IconAdminArrow direction="down" />
-          <IconAdminArrow direction="up" />
+      icon={<div className="relative w-full">
+        <div className={`w-full ${HEIGHT_CLASS} overflow-hidden`}>
+          <div className={clsx(
+            'relative flex flex-col items-center gap-2',
+            // Closed: show up arrow; open: slide to down
+            // (icon 24px + gap 8px; center in 32px viewport)
+            'translate-y-[-28px]',
+          )}>
+            <IconAdminArrow direction="down" />
+            <IconAdminArrow direction="up" />
+          </div>
         </div>
+        {showUpdateIndicator &&
+          <InsightsIndicatorDot
+            colorOverride="blue"
+            size="small"
+            top={5}
+            right={8}
+          />}
       </div>}
       align="end"
       sideOffset={10}

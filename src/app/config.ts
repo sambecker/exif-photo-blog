@@ -388,6 +388,8 @@ export const SHOW_TAKEN_AT_TIME =
   process.env.NEXT_PUBLIC_HIDE_TAKEN_AT_TIME !== '1';
 export const SHOW_TEMPLATE_ATTRIBUTION =
   process.env.NEXT_PUBLIC_HIDE_TEMPLATE_ATTRIBUTION !== '1';
+export const SHOW_ADMIN_NAV_UPDATE_INDICATOR =
+  process.env.NEXT_PUBLIC_HIDE_ADMIN_NAV_UPDATE_INDICATOR !== '1';
 
 // GRID
 
@@ -582,6 +584,7 @@ export const APP_CONFIGURATION = {
   showZoomControls: SHOW_ZOOM_CONTROLS,
   showTakenAtTimeHidden: SHOW_TAKEN_AT_TIME,
   showRepoLink: SHOW_TEMPLATE_ATTRIBUTION,
+  showAdminNavUpdateIndicator: SHOW_ADMIN_NAV_UPDATE_INDICATOR,
   // Grid
   isGridHomepageEnabled: GRID_HOMEPAGE_ENABLED,
   isMasonryGridEnabled: MASONRY_GRID_ENABLED,

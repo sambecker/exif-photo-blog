@@ -24,7 +24,6 @@ export default function AdminAppInfoIcon({
       />
       {insightsIndicatorStatus &&
         <InsightsIndicatorDot
-          size={size}
           top={size === 'large' ? 1.5 : 1.5}
           right={size === 'large' ? 0.5 : 1}
         />}

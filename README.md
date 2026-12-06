@@ -226,6 +226,7 @@ See [script notes](scripts/README.md) for details.
 - `NEXT_PUBLIC_HIDE_ZOOM_CONTROLS = 1` hides fullscreen photo zoom controls
 - `NEXT_PUBLIC_HIDE_TAKEN_AT_TIME = 1` hides taken at time from photo meta
 - `NEXT_PUBLIC_HIDE_TEMPLATE_ATTRIBUTION = 1` hides "made with exif-photo-blog" references
+- `NEXT_PUBLIC_HIDE_ADMIN_NAV_UPDATE_INDICATOR = 1` hides the blue indicator on the admin nav arrow when photos need updates
 
 ### Grid
 - `NEXT_PUBLIC_GRID_HOMEPAGE = 1` shows grid layout on homepage

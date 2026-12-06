@@ -130,6 +130,7 @@ export default function AdminAppConfigurationClient({
   showZoomControls,
   showTakenAtTimeHidden,
   showRepoLink,
+  showAdminNavUpdateIndicator,
   // Grid
   isGridHomepageEnabled,
   isMasonryGridEnabled,
@@ -934,6 +935,15 @@ export default function AdminAppConfigurationClient({
             Set environment variable to {'"1"'} to
             hide {'\"made with exif-photo-blog\"'} references
             {renderEnvVars(['NEXT_PUBLIC_HIDE_TEMPLATE_ATTRIBUTION'])}
+          </ChecklistRow>
+          <ChecklistRow
+            title="Show admin nav update indicator"
+            status={showAdminNavUpdateIndicator}
+            optional
+          >
+            Set environment variable to {'"1"'} to hide the blue
+            indicator on the admin nav arrow when photos need updates
+            {renderEnvVars(['NEXT_PUBLIC_HIDE_ADMIN_NAV_UPDATE_INDICATOR'])}
           </ChecklistRow>
         </>;
       case 'Grid':
