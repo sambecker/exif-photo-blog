@@ -16,6 +16,7 @@ export default function LabeledIcon({
   children,
   iconWide,
   uppercase = true,
+  loading,
   debug,
 }: {
   icon?: ReactNode,
@@ -25,6 +26,7 @@ export default function LabeledIcon({
   children: ReactNode,
   iconWide?:boolean,
   uppercase?: boolean,
+  loading?: boolean,
   debug?: boolean,
 }) {
   return (
@@ -40,6 +42,7 @@ export default function LabeledIcon({
             classNameIcon,
           ),
           wide: iconWide,
+          loading,
           debug,
         }}>
           {icon}

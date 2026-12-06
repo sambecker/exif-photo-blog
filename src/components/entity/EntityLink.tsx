@@ -98,6 +98,23 @@ export default function EntityLink({
     badgeType === 'medium',
   );
 
+  const showsLabeledIcon = Boolean(
+    icon &&
+    !(badged && hasBadgeIcon) &&
+    type !== 'text-only',
+  );
+
+  const showsBadgeMediumIcon = Boolean(
+    icon &&
+    badged &&
+    badgeType === 'medium',
+  );
+
+  const replacesIconWhenLoading =
+    isLoading &&
+    !suppressSpinner &&
+    (showsLabeledIcon || showsBadgeMediumIcon);
+
   const classForContrast = () => {
     switch (contrast) {
       case 'low':
@@ -165,6 +182,7 @@ export default function EntityLink({
           !useForHover && 'text-dim',
           classNameIcon,
         ),
+        loading: !useForHover && replacesIconWhenLoading && showsLabeledIcon,
         debug,
       }}>
         {badged && !useForHover
@@ -183,7 +201,31 @@ export default function EntityLink({
             interactive
           >
             {badgeType === 'medium' &&
-              <span className="translate-y-[0.5px]">{icon}</span>}
+              <span className={clsx(
+                'relative inline-flex items-center justify-center',
+                'translate-y-[0.5px]',
+              )}>
+                <span className={clsx(
+                  replacesIconWhenLoading &&
+                    showsBadgeMediumIcon &&
+                    'invisible',
+                )}>
+                  {icon}
+                </span>
+                {replacesIconWhenLoading && showsBadgeMediumIcon &&
+                  <span className={clsx(
+                    'absolute inset-0',
+                    'flex items-center justify-center',
+                  )}>
+                    <Spinner
+                      size={14}
+                      className={contrast === 'frosted'
+                        ? 'text-neutral-500'
+                        : undefined}
+                      color={contrast === 'frosted' ? 'text' : undefined}
+                    />
+                  </span>}
+              </span>}
             {badgeType !== 'medium' && iconBadgeStart}
             {renderLabel(useForHover)}
             {badgeType !== 'medium' && iconBadgeEnd}
@@ -258,7 +300,7 @@ export default function EntityLink({
         <span className="hidden peer-hover:inline text-dim">
           {hoverCount}
         </span>}
-      {isLoading && !suppressSpinner &&
+      {isLoading && !suppressSpinner && !replacesIconWhenLoading &&
         <Spinner
           className={clsx(
             badged && 'translate-y-[0.5px]',
