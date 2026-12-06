@@ -175,6 +175,15 @@ html {
   @apply
     divide-gray-400/25 dark:divide-gray-800/70
 }
+/* Linework: Dim */
+@utility border-dim {
+  @apply
+    border-gray-400/25 dark:border-gray-800/70
+}
+@utility outline-dim {
+  @apply
+    outline-gray-400/25 dark:outline-gray-800/70
+}
 /* Background */
 @utility bg-main {
   @apply

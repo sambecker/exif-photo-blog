@@ -578,7 +578,7 @@ export default function PhotoForm({
                 <div className={clsx(
                   'flex items-center justify-between gap-2',
                   'mt-2 -ml-2 px-2 py-1.5',
-                  'rounded-lg bg-extra-dim',
+                  'border-t border-dim',
                 )}>
                   {optimizedGeneratedAt &&
                     <span className="text-medium">
