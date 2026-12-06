@@ -339,7 +339,8 @@ export default function PhotoForm({
     const isDifferent = saved && Math.abs(current.length - saved.length) >
       Math.max(BLUR_DATA_SIZE_MARGIN_BYTES, saved.length * 0.05);
     return isDifferent
-      ? `Saved ${formatBlurDataSize(saved)} → ${formatBlurDataSize(current)}`
+      ? `${formatBlurDataSize(saved)} → ` +
+        `${formatBlurDataSize(current)} on save`
       : formatBlurDataSize(current);
   };
 
