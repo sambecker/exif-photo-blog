@@ -74,6 +74,7 @@ import { createStreamableValue } from '@ai-sdk/rsc';
 import {
   convertUploadToPhoto,
   storeOptimizedPhotosForUrl,
+  storeOptimizedPhotosForUrlIfMissing,
 } from './storage/server';
 import { UrlAddStatus } from '@/admin/AdminUploadsClient';
 import { after } from 'next/server';
@@ -95,7 +96,6 @@ import {
 } from '@/album/server';
 import { addPhotoAlbumIds } from '@/album/query';
 import {
-  doesPhotoUrlHaveLargestOptimizedFile,
   getOptimizedPhotoFileMeta,
   getStorageUrlsForPhoto,
 } from './storage';
@@ -263,6 +263,11 @@ export const updatePhotoAction = async (
         urlToDelete = photo.url;
         photo.url = url;
       }
+    } else {
+      await storeOptimizedPhotosForUrlIfMissing(photo.url)
+        .catch(e => console.log(
+          `Error storing missing optimized files for ${photo.url}`, e,
+        ));
     }
 
     await updatePhoto(photo)
@@ -646,12 +651,8 @@ const syncPhoto = async (
           urlToDelete = photo.url;
           photo.url = url;
         }
-      } else if (
-        fileBytes &&
-        !await doesPhotoUrlHaveLargestOptimizedFile(photo.url)
-      ) {
-        // Add newly introduced sizes without changing storage urls
-        await storeOptimizedPhotosForUrl(photo.url, fileBytes);
+      } else if (fileBytes) {
+        await storeOptimizedPhotosForUrlIfMissing(photo.url, fileBytes);
       }
 
       const {
