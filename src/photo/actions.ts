@@ -52,7 +52,7 @@ import {
   pathForTag,
 } from '@/app/path';
 import {
-  blurImageFromUrl,
+  blurImageForPhotoUrl,
   convertFormDataToPhotoDbInsertAndLookupRecipeTitle,
   deletePhotoAndFiles,
   extractImageDataFromBlobPath,
@@ -758,7 +758,7 @@ export const streamAiImageQueryAction = async (
   });
 
 export const getImageBlurAction = async (url: string) =>
-  runAuthenticatedAdminServerAction(() => blurImageFromUrl(url));
+  runAuthenticatedAdminServerAction(() => blurImageForPhotoUrl(url));
 
 // Batch actions
 

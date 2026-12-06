@@ -1,10 +1,9 @@
 'use server';
 
 import { runAuthenticatedAdminServerAction } from '@/auth/server';
-import { ADMIN_AI_MODEL_DEBUG_ENABLED, IS_PREVIEW } from '@/app/config';
+import { ADMIN_AI_MODEL_DEBUG_ENABLED } from '@/app/config';
 import { getPhoto } from '@/photo/query';
-import { resizeImageFromUrl } from '@/photo/server';
-import { getOptimizedPhotoUrlForManipulation } from '@/photo/storage';
+import { resizeImageForPhotoUrl } from '@/photo/server';
 import { getAiImageQuerySchema } from '@/photo/ai';
 import {
   AI_COLOR_QUERY,
@@ -32,9 +31,7 @@ export const generateAiTextForModelsAction = async (
 
     if (!photo) { throw new Error('Photo not found'); }
 
-    const imageBase64 = await resizeImageFromUrl(
-      getOptimizedPhotoUrlForManipulation(photo.url, IS_PREVIEW),
-    );
+    const imageBase64 = await resizeImageForPhotoUrl(photo.url);
 
     if (!imageBase64) { throw new Error('Could not resize photo'); }
 

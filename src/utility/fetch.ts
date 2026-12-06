@@ -25,18 +25,41 @@ export const fetchUrlWithByteLimit = async (
   }
 
   const reader = response.body.getReader();
+  // Preallocating avoids holding the image in memory twice
+  let preallocated = contentLength > 0
+    ? new Uint8Array(contentLength)
+    : undefined;
   const chunks: Uint8Array[] = [];
   let byteLength = 0;
 
   try {
     let result = await reader.read();
     while (!result.done) {
-      byteLength += result.value.byteLength;
-      if (byteLength > maxBytes) {
+      const chunk = result.value;
+      if (byteLength + chunk.byteLength > maxBytes) {
         throw new Error(`Image is too large (max ${maxBytes} bytes)`);
       }
-      chunks.push(result.value);
+      if (
+        preallocated &&
+        byteLength + chunk.byteLength <= preallocated.byteLength
+      ) {
+        preallocated.set(chunk, byteLength);
+      } else {
+        // Header understated the body, so collect chunks instead
+        if (preallocated) {
+          chunks.push(preallocated.subarray(0, byteLength));
+          preallocated = undefined;
+        }
+        chunks.push(chunk);
+      }
+      byteLength += chunk.byteLength;
       result = await reader.read();
+    }
+
+    if (preallocated) {
+      return byteLength === preallocated.byteLength
+        ? preallocated.buffer
+        : preallocated.buffer.slice(0, byteLength);
     }
 
     const bytes = new Uint8Array(byteLength);

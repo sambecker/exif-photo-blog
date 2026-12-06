@@ -17,13 +17,9 @@ import {
   AI_CONTENT_GENERATION_ENABLED,
   BLUR_ENABLED,
   HAS_LOCATION_SERVICES,
-  IS_PREVIEW,
 } from '@/app/config';
-import { blurImageFromUrl, resizeImageFromUrl } from '@/photo/server';
-import {
-  getOptimizedPhotoUrlForManipulation,
-  getStorageUrlsForPhoto,
-} from '@/photo/storage';
+import { blurImageForPhotoUrl, resizeImageForPhotoUrl } from '@/photo/server';
+import { getStorageUrlsForPhoto } from '@/photo/storage';
 
 export default async function PhotoEditPage({
   params,
@@ -60,15 +56,11 @@ export default async function PhotoEditPage({
   
   // Only generate image thumbnails when AI generation is enabled
   const imageThumbnailBase64 = AI_CONTENT_GENERATION_ENABLED
-    ? await resizeImageFromUrl(
-      getOptimizedPhotoUrlForManipulation(photo.url, IS_PREVIEW),
-    )
+    ? await resizeImageForPhotoUrl(photo.url)
     : '';
 
   const blurData = BLUR_ENABLED
-    ? await blurImageFromUrl(
-      getOptimizedPhotoUrlForManipulation(photo.url, IS_PREVIEW),
-    )
+    ? await blurImageForPhotoUrl(photo.url)
     : '';
 
   return (

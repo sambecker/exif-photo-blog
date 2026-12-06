@@ -56,7 +56,7 @@ import Spinner from '@/components/Spinner';
 import usePreventNavigation from '@/utility/usePreventNavigation';
 import { useAppState } from '@/app/AppState';
 import UpdateBlurDataButton from '../UpdateBlurDataButton';
-import { BLUR_ENABLED, IS_PREVIEW } from '@/app/config';
+import { BLUR_ENABLED } from '@/app/config';
 import PlaceInput from '@/place/PlaceInput';
 import { convertPlaceToAutocomplete, Place } from '@/place';
 import ErrorNote from '@/components/ErrorNote';
@@ -102,7 +102,6 @@ import {
   LAYOUT_CLASS_SHELL_X,
   LAYOUT_MAIN,
 } from '@/app/layout-metrics';
-import { getOptimizedPhotoUrlForManipulation } from '../storage';
 import {
   getOptimizedFileName,
   getOptimizedUrl,
@@ -495,10 +494,7 @@ export default function PhotoForm({
         case 'blurData':
           return shouldDebugImageFallbacks && type === 'edit' && formData.url
             ? <UpdateBlurDataButton
-              photoUrl={getOptimizedPhotoUrlForManipulation(
-                formData.url,
-                IS_PREVIEW,
-              )}
+              photoUrl={formData.url}
               onUpdatedBlurData={blurData =>
                 setFormData(data => ({ ...data, blurData }))}
             />
