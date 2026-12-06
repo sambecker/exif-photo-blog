@@ -8,8 +8,9 @@ import useStickyHeader from '@/app/useStickyHeader';
 const BANNER_SURFACE_CLASS = clsx(
   'component-surface-frosted',
   'text-gray-900! dark:text-gray-100!',
-  'bg-gray-100/90 dark:bg-gray-900/70',
-  'shadow-xl/5',
+  'bg-gray-50/90 dark:bg-gray-900/60',
+  'rounded-2xl!',
+  'shadow-xl/3',
 );
 
 export default function StickyBanner({
