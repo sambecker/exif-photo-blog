@@ -268,8 +268,9 @@ const generateBase64 = async (
   image: ArrayBuffer,
   middleware?: (sharp: Sharp) => Sharp,
 ) => 
-  (middleware ? middleware(sharp(image)) : sharp(image))
-    .withMetadata()
+  // Metadata (including GPS) is stripped from output,
+  // so orientation must be applied to pixels
+  (middleware ? middleware(sharp(image).rotate()) : sharp(image).rotate())
     .toFormat('jpeg', { quality: IMAGE_QUALITY_DEFAULT })
     .toBuffer()
     .then(data => `data:image/jpeg;base64,${data.toString('base64')}`);
