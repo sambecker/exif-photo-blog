@@ -37,6 +37,7 @@ import { getColorFieldsForPhotoForm } from './color/server';
 import exifr from 'exifr';
 import { getCompatibleExifValue } from '@/utility/exif';
 import { fetchUrlWithByteLimit } from '@/utility/fetch';
+import { fetchPhotoImageForManipulation } from './storage';
 import { getPlaceFromCoordinates } from '@/platforms/google-places';
 import {
   isOmSystemCamera,
@@ -299,21 +300,19 @@ export const getImageBase64FromUrl = async (url: string) =>
       return '';
     });
 
-export const resizeImageFromUrl = async (
+export const resizeImageForPhotoUrl = async (
   url: string,
   width?: number,
 ) => 
-  fetch(decodeURIComponent(url))
-    .then(res => res.arrayBuffer())
+  fetchPhotoImageForManipulation(url)
     .then(buffer => resizeImage(buffer, width))
     .catch(e => {
       console.log(`Error resizing image from URL (${url})`, e);
       return '';
     });
 
-export const blurImageFromUrl = async (url: string) => 
-  fetch(decodeURIComponent(url))
-    .then(res => res.arrayBuffer())
+export const blurImageForPhotoUrl = async (url: string) => 
+  fetchPhotoImageForManipulation(url)
     .then(buffer => blurImage(buffer))
     .catch(e => {
       console.log(`Error blurring image from URL (${url})`, e);

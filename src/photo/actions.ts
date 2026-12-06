@@ -52,7 +52,7 @@ import {
   pathForTag,
 } from '@/app/path';
 import {
-  blurImageFromUrl,
+  blurImageForPhotoUrl,
   convertFormDataToPhotoDbInsertAndLookupRecipeTitle,
   deletePhotoAndFiles,
   extractImageDataFromBlobPath,
@@ -154,6 +154,14 @@ export const addUploadAction = async (args: Parameters<typeof addUpload>[0]) =>
     await addUpload(args);
   });
 
+// Batches stop starting new photos past this point, leaving
+// headroom within `maxDuration` (60s) for large originals,
+// and clients resubmit whatever wasn't processed
+const BATCH_TIME_BUDGET_MS = 30_000;
+
+const isBatchOverTimeBudget = (startedAt: number) =>
+  Date.now() - startedAt > BATCH_TIME_BUDGET_MS;
+
 export const addUploadsAction = async ({
   uploadUrls,
   uploadTitles,
@@ -200,9 +208,12 @@ export const addUploadsAction = async ({
       ? await createAlbumsAndGetIds(albumTitles)
       : [];
 
+    const startedAt = Date.now();
+
     (async () => {
       try {
         for (const [index, url] of uploadUrls.entries()) {
+          if (index > 0 && isBatchOverTimeBudget(startedAt)) { break; }
           currentUploadUrl = url;
           progress = 0;
           const title = uploadTitles[index];
@@ -733,12 +744,20 @@ export const syncPhotosAction = async (photosToSync: {
   onlySyncColorData?: boolean,
 }[]) =>
   runAuthenticatedAdminServerAction(async () => {
+    const startedAt = Date.now();
+    const syncedPhotoIds: string[] = [];
     for (const { photoId, onlySyncColorData } of photosToSync) {
+      if (
+        syncedPhotoIds.length > 0 &&
+        isBatchOverTimeBudget(startedAt)
+      ) { break; }
       await (onlySyncColorData
         ? storeColorDataForPhotoAction(photoId)
         : syncPhoto(photoId, { isBatch: true }));
+      syncedPhotoIds.push(photoId);
     }
     revalidateAllKeysAndPaths();
+    return syncedPhotoIds;
   });
 
 export const clearCacheAction = async () =>
@@ -758,7 +777,7 @@ export const streamAiImageQueryAction = async (
   });
 
 export const getImageBlurAction = async (url: string) =>
-  runAuthenticatedAdminServerAction(() => blurImageFromUrl(url));
+  runAuthenticatedAdminServerAction(() => blurImageForPhotoUrl(url));
 
 // Batch actions
 

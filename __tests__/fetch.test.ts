@@ -42,4 +42,26 @@ describe('bounded image downloads', () => {
     expect(reader.read).toHaveBeenCalledTimes(1);
     expect(reader.cancel).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ['matches', '5'],
+    ['understates', '2'],
+    ['overstates', '8'],
+    ['is missing', undefined],
+  ])('assembles bytes when content-length %s', async (_, contentLength) => {
+    const read = jest.fn()
+      .mockResolvedValueOnce({ done: false, value: new Uint8Array([1, 2, 3]) })
+      .mockResolvedValueOnce({ done: false, value: new Uint8Array([4, 5]) })
+      .mockResolvedValueOnce({ done: true });
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      headers: new Headers(contentLength
+        ? { 'content-length': contentLength }
+        : {}),
+      body: { getReader: () => ({ read, cancel: jest.fn(neverCancels) }) },
+    } as unknown as Response);
+    const buffer =
+      await fetchUrlWithByteLimit('https://example.test/photo', 100);
+    expect([...new Uint8Array(buffer)]).toEqual([1, 2, 3, 4, 5]);
+  });
 });

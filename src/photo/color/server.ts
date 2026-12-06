@@ -1,8 +1,5 @@
 import { convertRgbToOklab, parseHex } from 'culori';
-import {
-  AI_CONTENT_GENERATION_ENABLED,
-  IS_PREVIEW,
-} from '@/app/config';
+import { AI_CONTENT_GENERATION_ENABLED } from '@/app/config';
 import { FastAverageColor } from 'fast-average-color';
 import {
   convertOklchToJsonString,
@@ -14,10 +11,7 @@ import sharp from 'sharp';
 import { extractColors } from 'extract-colors';
 import { generateOpenAiImageQuery } from '@/platforms/openai';
 import { calculateColorSort } from './sort';
-import {
-  getOptimizedPhotoUrlForManipulation,
-  resolveOptimizedPhotoUrlForSize,
-} from '../storage';
+import { fetchPhotoImageForManipulation } from '../storage';
 
 const NULL_RGB = { r: 0, g: 0, b: 0 };
 
@@ -36,8 +30,6 @@ export const convertHexToOklch = (hex: string): Oklch => {
 
 const IMAGE_WIDTH_COLOR = 640;
 
-// Originals are never fetched through `next/image`,
-// which rejects large sources on some platforms
 const getImageForColorAnalysis = async (
   url: string,
   fileBytes?: ArrayBuffer,
@@ -49,18 +41,7 @@ const getImageForColorAnalysis = async (
       .jpeg()
       .toBuffer();
   }
-  const optimizedUrl = resolveOptimizedPhotoUrlForSize(url, IMAGE_WIDTH_COLOR);
-  if (optimizedUrl) {
-    const response = await fetch(optimizedUrl).catch(() => undefined);
-    if (response?.ok) {
-      return Buffer.from(await response.arrayBuffer());
-    }
-  }
-  // Fall back to `next/image` for photos without optimized files
-  const nextImageUrl = getOptimizedPhotoUrlForManipulation(url, IS_PREVIEW);
-  return fetch(decodeURIComponent(nextImageUrl))
-    .then(res => res.arrayBuffer())
-    .then(buffer => Buffer.from(buffer));
+  return Buffer.from(await fetchPhotoImageForManipulation(url));
 };
 
 const getImageData = async (imageBuffer: Buffer) => {

@@ -20,6 +20,10 @@ export const isUrlFromVercelBlob = (url?: string) =>
   VERCEL_BLOB_BASE_URL &&
   url?.startsWith(VERCEL_BLOB_BASE_URL);
 
+// Multipart retries failed chunks but costs extra operations,
+// so it's reserved for large originals
+const MULTIPART_UPLOAD_THRESHOLD_IN_BYTES = 25_000_000;
+
 export const vercelBlobUploadFromClient = async (
   file: File | Blob,
   fileName: string,
@@ -30,6 +34,7 @@ export const vercelBlobUploadFromClient = async (
     file, {
       access: 'public',
       handleUploadUrl: PATH_API_VERCEL_BLOB_UPLOAD,
+      multipart: file.size > MULTIPART_UPLOAD_THRESHOLD_IN_BYTES,
       abortSignal: options?.abortSignal,
       onUploadProgress: options?.onProgress
         ? ({ loaded, total }) => options.onProgress?.(loaded, total)
