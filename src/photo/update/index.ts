@@ -26,9 +26,9 @@ export const UPDATE_QUERY_LIMIT = 1000;
 const OUTDATED_DATA_UPDATE_AT_THRESHOLD =
   new Date(Date.UTC(2025, 8, 7, 23, 55, 0));
 
-// UTC 2026-12-05 20:00:00, when `xl` optimized files were introduced
+// UTC 2026-12-06 02:20:00, when `xl` optimized files were introduced
 const OUTDATED_OPTIMIZED_FILES_UPDATE_AT_THRESHOLD =
-  new Date(Date.UTC(2026, 11, 5, 20, 0, 0));
+  new Date(Date.UTC(2026, 11, 6, 2, 20, 0));
 
 // Latest threshold, which captures all outdated photos
 export const OUTDATED_UPDATE_AT_THRESHOLD =
