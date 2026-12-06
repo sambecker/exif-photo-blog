@@ -33,7 +33,6 @@ export default function AdminPhotosTable({
   dateType = 'createdAt',
   canEdit = true,
   canSync,
-  canDelete = true,
   timezone,
   shouldScrollIntoViewOnExternalSync,
   updateMode,
@@ -47,7 +46,6 @@ export default function AdminPhotosTable({
   dateType?: 'createdAt' | 'updatedAt'
   canEdit?: boolean
   canSync?: boolean
-  canDelete?: boolean
   timezone?: Timezone
   shouldScrollIntoViewOnExternalSync?: boolean
   // Only sync color data where possible
@@ -150,7 +148,7 @@ export default function AdminPhotosTable({
                 hasAiContentGeneration={hasAiContentGeneration}
                 disabled={photoIdsSyncing.length > 0}
                 className={opacityForPhotoId(photo.id)}
-                shouldConfirm
+                shouldConfirm={!updateMode}
                 shouldToast
                 shouldScrollIntoViewOnExternalSync={
                   shouldScrollIntoViewOnExternalSync}
@@ -161,7 +159,7 @@ export default function AdminPhotosTable({
             <AdminPhotoMenu
               photo={photo}
               revalidatePhoto={revalidatePhoto}
-              disabled={!canEdit || !canDelete}
+              disabled={photoIdsSyncing.includes(photo.id)}
               alwaysVisible
             />
           </div>

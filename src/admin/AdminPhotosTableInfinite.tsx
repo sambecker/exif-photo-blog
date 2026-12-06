@@ -10,7 +10,6 @@ export default function AdminPhotosTableInfinite({
   itemsPerPage,
   hasAiContentGeneration,
   canEdit,
-  canDelete,
   debugColorData,
 }: {
   initialOffset: number
@@ -33,7 +32,6 @@ export default function AdminPhotosTableInfinite({
           revalidatePhoto={revalidatePhoto}
           hasAiContentGeneration={hasAiContentGeneration}
           canEdit={canEdit}
-          canDelete={canDelete}
           debugColorData={debugColorData}
         />}
     </InfinitePhotoScroll>
