@@ -13,6 +13,7 @@ https://github.com/sambecker/exif-photo-blog/assets/169298/4253ea54-558a-4358-88
 - [photos.sambecker.com](https://photos.sambecker.com)
 - [birdnerd.photo](https://birdnerd.photo)
 - [booshie.photo](https://booshie.photo)
+- [photos.chuckblog.com](https://photos.chuckblog.com)
 - [photos.sconetto.me](https://photos.sconetto.me)
 - [photos.dteles.dev](https://photos.dteles.dev)
 - [jahidshots.com](https://jahidshots.com)
