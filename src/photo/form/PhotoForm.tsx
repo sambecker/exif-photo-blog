@@ -124,6 +124,12 @@ import DateTimePicker from '@/components/DateTimePicker';
 import { formatDistanceToNowStrict } from 'date-fns';
 
 const THUMBNAIL_SIZE = 300;
+
+const BLUR_DATA_SIZE_MARGIN_BYTES = 100;
+
+// Data url length matches bytes stored and sent to pages
+const formatBlurDataSize = (blurData: string) =>
+  `${(blurData.length / 1000).toFixed(1)}KB`;
 /** Form cap. The floating thumb is placed to the right of this. */
 const FORM_MAX_WIDTH_PX = 38 * 16;
 /**
@@ -322,6 +328,20 @@ export default function PhotoForm({
         isOptimized(file) && !optimizedFiles.includes(file)),
     ];
   }, [url, photoStorageUrls, optimizedGeneratedAtOverride]);
+
+  // Saved size is shown when blur data has been regenerated
+  const getBlurDataNote = () => {
+    const saved = initialPhotoForm.blurData;
+    const current = formData.blurData;
+    if (!current) {
+      return saved ? formatBlurDataSize(saved) : undefined;
+    }
+    const isDifferent = saved && Math.abs(current.length - saved.length) >
+      Math.max(BLUR_DATA_SIZE_MARGIN_BYTES, saved.length * 0.05);
+    return isDifferent
+      ? `Saved ${formatBlurDataSize(saved)} → ${formatBlurDataSize(current)}`
+      : formatBlurDataSize(current);
+  };
 
   const regenerateOptimizedFiles = useCallback(() => {
     if (!formData.id) { return; }
@@ -863,9 +883,8 @@ export default function PhotoForm({
                     const fieldProps: ComponentProps<typeof FieldsetWithStatus> = {
                       id: key,
                       label,
-                      // Data url length matches bytes stored and sent to pages
-                      note: key === 'blurData' && formData.blurData
-                        ? `${(formData.blurData.length / 1000).toFixed(1)}KB`
+                      note: key === 'blurData'
+                        ? getBlurDataNote() ?? note
                         : note,
                       noteShort,
                       error: formErrors[key],
