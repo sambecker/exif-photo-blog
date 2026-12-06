@@ -85,9 +85,9 @@ export default function AdminPhotosUpdateClient({
                   photos.find(photo => photo.id === id),
                 ),
               })))
-                .then(() => {
+                .then(syncedPhotoIds => {
                   photoIdsToSync.current = photoIdsToSync.current.filter(
-                    id => !photoIds.includes(id),
+                    id => !syncedPhotoIds.includes(id),
                   );
                   const photosRemaining = photos
                     .filter(({ id }) => photoIdsToSync.current.includes(id));
