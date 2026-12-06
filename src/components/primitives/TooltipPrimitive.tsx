@@ -177,7 +177,7 @@ export default function TooltipPrimitive({
             {content &&
               <ComponentSurface {...{
                 color,
-                className: clsx('rounded-lg', className),
+                className: clsx('rounded-xl', className),
               }}>
                 {content}
               </ComponentSurface>}
