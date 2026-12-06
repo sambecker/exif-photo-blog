@@ -862,12 +862,11 @@ export default function PhotoForm({
                     // eslint-disable-next-line @stylistic/max-len
                     const fieldProps: ComponentProps<typeof FieldsetWithStatus> = {
                       id: key,
-                      label: label + (
-                        key === 'blurData' && shouldDebugImageFallbacks
-                          ? ` (${(formData[key] ?? '').length} chars.)`
-                          : ''
-                      ),
-                      note,
+                      label,
+                      // Data url length matches bytes stored and sent to pages
+                      note: key === 'blurData' && formData.blurData
+                        ? `${(formData.blurData.length / 1000).toFixed(1)}KB`
+                        : note,
                       noteShort,
                       error: formErrors[key],
                       value: staticValue ?? formData[key] ?? '',
