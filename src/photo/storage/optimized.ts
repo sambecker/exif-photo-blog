@@ -17,13 +17,13 @@ export const OPTIMIZED_FILE_SIZES = [{
 }, {
   suffix: 'lg',
   size: 1080,
-  quality: 80,
+  quality: 90,
 }, {
   // Source for `next/image` re-encoding, so quality is kept high,
   // with headroom for full-frame layouts up to 1280px wide at 2x
   suffix: 'xl',
   size: 2560,
-  quality: 92,
+  quality: 95,
   withoutEnlargement: true,
 }] as const satisfies {
   suffix: string
