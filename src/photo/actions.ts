@@ -682,6 +682,10 @@ const syncPhoto = async (
           // OM settings always reflect the current source image.
           return;
         }
+        if (field === 'blurData' && value) {
+          // Blur data is derived from pixels, so always refreshed
+          return;
+        }
         const existingValue =
           formDataFromPhoto[field as keyof PhotoFormData];
         switch (syncMode) {
