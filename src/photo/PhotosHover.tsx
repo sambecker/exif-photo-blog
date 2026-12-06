@@ -4,7 +4,7 @@ import { ComponentProps, ReactNode, useMemo } from 'react';
 import EntityHover from '@/components/entity/EntityHover';
 import SharedHover from '@/components/shared-hover/SharedHover';
 import { Photo, photoQuantityText } from '@/photo';
-import { useSharedHoverState } from '@/components/shared-hover/state';
+import { useIsHoverBeingShown } from '@/components/shared-hover/state';
 import useSWR from 'swr';
 import Spinner from '@/components/Spinner';
 import { useAppText } from '@/i18n/state/client';
@@ -35,9 +35,7 @@ export default function PhotosHover({
 }) {
   const appText = useAppText();
 
-  const { isHoverBeingShown } = useSharedHoverState();
-
-  const isHovering = isHoverBeingShown?.(hoverKey);
+  const isHovering = useIsHoverBeingShown(hoverKey);
 
   const {
     data: photos,

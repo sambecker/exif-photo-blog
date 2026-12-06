@@ -3,6 +3,7 @@ import {
   createContext,
   ReactNode,
   use,
+  useSyncExternalStore,
 } from 'react';
 import ComponentSurface from '../primitives/surface/ComponentSurface';
 
@@ -22,9 +23,23 @@ export type SharedHoverState = {
   // Applies late-arriving content, ignored once `key` is no longer showing
   renderHover?: (key: string, content: ReactNode) => void
   dismissHover?: (trigger: HTMLElement | null) => void
-  isHoverBeingShown?: (key: string) => boolean
+  // Context value must stay stable since every trigger on a page consumes it,
+  // so the visible key is exposed as an external store instead
+  subscribeToHoverKey?: (listener: () => void) => () => void
+  getHoverKey?: () => string | undefined
 };
 
 export const SharedHoverContext = createContext<SharedHoverState>({});
 
 export const useSharedHoverState = () => use(SharedHoverContext);
+
+const subscribeNoop = () => () => {};
+
+export const useIsHoverBeingShown = (key: string) => {
+  const { subscribeToHoverKey, getHoverKey } = useSharedHoverState();
+  return useSyncExternalStore(
+    subscribeToHoverKey ?? subscribeNoop,
+    () => getHoverKey?.() === key,
+    () => false,
+  );
+};

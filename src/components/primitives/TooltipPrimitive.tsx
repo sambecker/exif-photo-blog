@@ -98,9 +98,9 @@ export default function TooltipPrimitive({
 
   useClickInsideOutside({
     htmlElements: [refTrigger, refContent],
-    onClickOutside: () => {
-      if (!supportsHover) { setIsOpen(false); }
-    },
+    onClickOutside: () => setIsOpen(false),
+    // Pages can render hundreds of tooltips, so only listen while open
+    shouldListenToClicks: includeButton && isOpen,
   });
 
   const classNameTrigger = clsx(

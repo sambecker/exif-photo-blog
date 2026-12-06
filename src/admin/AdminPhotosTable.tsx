@@ -65,6 +65,7 @@ export default function AdminPhotosTable({
         <Fragment key={photo.id}>
           <PhotoSmall
             photo={photo}
+            prefetch={false}
             onVisible={index === photos.length - 1
               ? onLastPhotoVisible
               : undefined}

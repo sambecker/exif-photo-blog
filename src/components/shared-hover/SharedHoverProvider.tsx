@@ -34,8 +34,28 @@ export default function SharedHoverProvider({
 }: {
   children: ReactNode
 }) {
-  const [hoverProps, setHoverProps] = useState<SharedHoverProps>();
+  const [hoverProps, _setHoverProps] = useState<SharedHoverProps>();
   const [hoverStyle, setHoverStyle] = useState<CSSProperties>();
+
+  const hoverPropsRef = useRef<SharedHoverProps>(undefined);
+  const hoverKeyListenersRef = useRef(new Set<() => void>());
+
+  const setHoverProps = useCallback((props?: SharedHoverProps) => {
+    const didKeyChange = props?.key !== hoverPropsRef.current?.key;
+    hoverPropsRef.current = props;
+    _setHoverProps(props);
+    if (didKeyChange) {
+      hoverKeyListenersRef.current.forEach(listener => listener());
+    }
+  }, []);
+
+  const subscribeToHoverKey = useCallback((listener: () => void) => {
+    const listeners = hoverKeyListenersRef.current;
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  }, []);
+
+  const getHoverKey = useCallback(() => hoverPropsRef.current?.key, []);
 
   const currentTriggerRef = useRef<HTMLElement>(null);
   const renderHoverRef = useRef<RenderHover>(() => {});
@@ -61,7 +81,7 @@ export default function SharedHoverProvider({
       setHoverProps(undefined);
       currentTriggerRef.current = null;
     }
-  }, [clearTimeouts]);
+  }, [clearTimeouts, setHoverProps]);
 
   const showHover = useCallback((
     _trigger: HTMLElement | null,
@@ -88,7 +108,7 @@ export default function SharedHoverProvider({
         setHoverStyle({ top, ...horizontalOffset });
         clearTimeouts();
       };
-      if (hoverProps) {
+      if (hoverPropsRef.current) {
         // Don't apply delay if hover is already visible
         displayHover();
       } else {
@@ -96,17 +116,13 @@ export default function SharedHoverProvider({
           setTimeout(displayHover, DELAY_INITIAL_HOVER);
       }
     }
-  }, [hoverProps, clearTimeouts]);
+  }, [clearTimeouts, setHoverProps]);
 
   const dismissHover = useCallback((trigger: HTMLElement | null) => {
     if (trigger === currentTriggerRef.current) {
       clearState(DELAY_DISMISS);
     }
   }, [clearState]);
-
-  const isHoverBeingShown = useCallback((key: string) =>
-    Boolean(hoverProps?.key && hoverProps.key === key)
-  , [hoverProps]);
 
   useEffect(() => {
     const onWindowChange = () => clearState(0);
@@ -135,8 +151,15 @@ export default function SharedHoverProvider({
     showHover,
     dismissHover,
     renderHover,
-    isHoverBeingShown,
-  }), [showHover, dismissHover, renderHover, isHoverBeingShown]);
+    subscribeToHoverKey,
+    getHoverKey,
+  }), [
+    showHover,
+    dismissHover,
+    renderHover,
+    subscribeToHoverKey,
+    getHoverKey,
+  ]);
 
   return (
     <SharedHoverContext.Provider value={contextValue}>

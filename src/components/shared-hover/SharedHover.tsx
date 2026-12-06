@@ -1,7 +1,11 @@
 'use client';
 
 import { ReactNode, useRef, useEffect } from 'react';
-import { SharedHoverProps, useSharedHoverState } from '../shared-hover/state';
+import {
+  SharedHoverProps,
+  useIsHoverBeingShown,
+  useSharedHoverState,
+} from '../shared-hover/state';
 import clsx from 'clsx/lite';
 import { useAppState } from '@/app/AppState';
 
@@ -34,10 +38,9 @@ export default function SharedHover({
     showHover,
     dismissHover,
     renderHover,
-    isHoverBeingShown,
   } = useSharedHoverState();
 
-  const isHovering = isHoverBeingShown?.(key);
+  const isHovering = useIsHoverBeingShown(key);
 
   useEffect(() => {
     const trigger = ref.current;
