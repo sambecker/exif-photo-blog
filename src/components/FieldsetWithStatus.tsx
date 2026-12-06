@@ -159,7 +159,9 @@ export default function FieldsetWithStatus({
         {!hideLabel && <div className={clsx(
           labelAccessory
             ? 'flex flex-wrap items-center gap-x-3'
-            : 'contents',
+            // Checkbox labels are ordered within the parent flex container,
+            // while other labels need a box to receive `space-y` margins
+            : type === 'checkbox' && 'contents',
         )}>
           <label
             htmlFor={id}
