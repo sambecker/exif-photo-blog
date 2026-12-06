@@ -30,6 +30,7 @@ const OPTIMIZED_SUFFIX_DEFAULT: OptimizedSuffix = 'md';
 
 export const getOptimizedPhotoFileMeta = (fileNameBase: string) =>
   OPTIMIZED_FILE_SIZES.map(({ suffix, ...rest }) => ({
+    withoutEnlargement: false,
     ...rest,
     fileName: getOptimizedFileName({ fileNameBase, suffix }),
   }));
@@ -105,12 +106,19 @@ const getTestOptimizedPhotoUrl = (url: string) =>
 export const doesPhotoUrlHaveOptimizedFiles = async (url: string) =>
   fetch(getTestOptimizedPhotoUrl(url)).then(res => res.ok);
 
+export const doesPhotoUrlHaveLargestOptimizedFile = async (url: string) =>
+  fetch(
+    getOptimizedPhotoUrlForSuffix(url, OPTIMIZED_FILE_SIZES.at(-1)!.suffix),
+    { method: 'HEAD' },
+  ).then(res => res.ok);
+
 export const getStorageUrlsForPhoto = async ({ url }: Photo) => {
   const getSortScoreForUrl = (url: string) => {
     const { fileNameBase } = getFileNamePartsFromStorageUrl(url);
     if (fileNameBase.endsWith('-sm')) { return 1; }
     if (fileNameBase.endsWith('-md')) { return 2; }
     if (fileNameBase.endsWith('-lg')) { return 3; }
+    if (fileNameBase.endsWith('-xl')) { return 4; }
     return 0;
   };
 

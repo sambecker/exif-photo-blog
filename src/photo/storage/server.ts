@@ -11,6 +11,7 @@ import {
   resizeImageToBytes,
 } from '../server';
 import {
+  doesPhotoUrlHaveLargestOptimizedFile,
   generateRandomFileNameForPhoto,
   getOptimizedPhotoFileMeta,
 } from '.';
@@ -24,10 +25,28 @@ export const storeOptimizedPhotosForUrl = async (
     : await fetchImageUrlSafely(url);
   const { fileNameBase } = getFileNamePartsFromStorageUrl(url);
   const optimizedPhotoFileMeta = getOptimizedPhotoFileMeta(fileNameBase);
-  for (const { fileName, size, quality } of optimizedPhotoFileMeta) {
-    await putFile(await resizeImageToBytes(fileBytes, size, quality), fileName);
+  for (const {
+    fileName,
+    size,
+    quality,
+    withoutEnlargement,
+  } of optimizedPhotoFileMeta) {
+    await putFile(
+      await resizeImageToBytes(fileBytes, size, quality, withoutEnlargement),
+      fileName,
+    );
   }
   return url;
+};
+
+// Adds newly introduced sizes without changing storage urls
+export const storeOptimizedPhotosForUrlIfMissing = async (
+  url: string,
+  fileBytes?: ArrayBuffer,
+) => {
+  if (!await doesPhotoUrlHaveLargestOptimizedFile(url)) {
+    await storeOptimizedPhotosForUrl(url, fileBytes);
+  }
 };
 
 export const convertUploadToPhoto = async ({

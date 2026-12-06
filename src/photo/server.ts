@@ -182,7 +182,7 @@ export const extractImageDataFromBlobPath = async (
   if (error) { console.log(error); }
 
   const colorFields = updateColorFields
-    ? await getColorFieldsForPhotoForm(url)
+    ? await getColorFieldsForPhotoForm(url, undefined, undefined, fileBytes)
     : undefined;
 
   const formDataFromExif: Partial<PhotoFormData> | undefined = dataExif
@@ -323,11 +323,12 @@ export const resizeImageToBytes = async (
   image: ArrayBuffer,
   width: number,
   quality = IMAGE_QUALITY_DEFAULT,
+  withoutEnlargement?: boolean,
 ) => 
   sharp(image)
     .rotate()
     .keepIccProfile()
-    .resize(width)
+    .resize({ width, withoutEnlargement })
     .toFormat('jpeg', { quality })
     .toBuffer();
 

@@ -12,10 +12,12 @@ import {
 } from './client';
 import sharp from 'sharp';
 import { extractColors } from 'extract-colors';
-import { getImageBase64FromUrl } from '../server';
 import { generateOpenAiImageQuery } from '@/platforms/openai';
 import { calculateColorSort } from './sort';
-import { getOptimizedPhotoUrlForManipulation } from '../storage';
+import {
+  getOptimizedPhotoUrlForManipulation,
+  resolveOptimizedPhotoUrlForSize,
+} from '../storage';
 
 const NULL_RGB = { r: 0, g: 0, b: 0 };
 
@@ -32,11 +34,36 @@ export const convertHexToOklch = (hex: string): Oklch => {
   };
 };
 
-// Convert image url to byte array
-const getImageDataFromUrl = async (_url: string) => {
-  const url = getOptimizedPhotoUrlForManipulation(_url, IS_PREVIEW);
-  const imageBuffer = await fetch(decodeURIComponent(url))
-    .then(res => res.arrayBuffer());
+const IMAGE_WIDTH_COLOR = 640;
+
+// Originals are never fetched through `next/image`,
+// which rejects large sources on some platforms
+const getImageForColorAnalysis = async (
+  url: string,
+  fileBytes?: ArrayBuffer,
+): Promise<Buffer> => {
+  if (fileBytes) {
+    return sharp(fileBytes)
+      .rotate()
+      .resize({ width: IMAGE_WIDTH_COLOR, withoutEnlargement: true })
+      .jpeg()
+      .toBuffer();
+  }
+  const optimizedUrl = resolveOptimizedPhotoUrlForSize(url, IMAGE_WIDTH_COLOR);
+  if (optimizedUrl) {
+    const response = await fetch(optimizedUrl).catch(() => undefined);
+    if (response?.ok) {
+      return Buffer.from(await response.arrayBuffer());
+    }
+  }
+  // Fall back to `next/image` for photos without optimized files
+  const nextImageUrl = getOptimizedPhotoUrlForManipulation(url, IS_PREVIEW);
+  return fetch(decodeURIComponent(nextImageUrl))
+    .then(res => res.arrayBuffer())
+    .then(buffer => Buffer.from(buffer));
+};
+
+const getImageData = async (imageBuffer: Buffer) => {
   const image = sharp(imageBuffer);
   const { width, height } = await image.metadata();
   const buffer = await image.ensureAlpha().raw().toBuffer();
@@ -47,30 +74,22 @@ const getImageDataFromUrl = async (_url: string) => {
   };
 };
 
-// algorithm library: fast-average-color
-const getAverageColorFromImageUrl = async (url: string) => {
-  const { data } = await getImageDataFromUrl(url);
-  const fac = new FastAverageColor();
-  const color = fac.prepareResult(fac.getColorFromArray4(data));
-  return convertHexToOklch(color.hex);
-};
-
-// algorithm library: extract-colors
-const getExtractedColorsFromImageUrl = async (url: string) => {
-  const data = await getImageDataFromUrl(url);
-  return extractColors(data).then(colors =>
-    colors.map(({ hex }) => convertHexToOklch(hex)));
-};
-
-const getColorDataFromImageUrl = async (
-  url: string,
+const getColorDataFromImage = async (
+  image: Buffer,
   isBatch?: boolean,
 ): Promise<PhotoColorData> => {
   const ai = AI_CONTENT_GENERATION_ENABLED
-    ? await getColorFromAI(url, isBatch)
+    ? await getColorFromAIForImage(image, isBatch)
     : undefined;
-  const average = await getAverageColorFromImageUrl(url);
-  const colors = await getExtractedColorsFromImageUrl(url);
+  const imageData = await getImageData(image);
+  // algorithm library: fast-average-color
+  const fac = new FastAverageColor();
+  const average = convertHexToOklch(
+    fac.prepareResult(fac.getColorFromArray4(imageData.data)).hex,
+  );
+  // algorithm library: extract-colors
+  const colors = await extractColors(imageData).then(colors =>
+    colors.map(({ hex }) => convertHexToOklch(hex)));
   return {
     ...ai && { ai },
     average,
@@ -82,11 +101,16 @@ export const getColorFieldsForImageUrl = async (
   url: string,
   _colorData?: PhotoColorData,
   isBatch?: boolean,
+  // Avoids refetching images already in memory
+  fileBytes?: ArrayBuffer,
 ) => {
   try {
     const colorData = _colorData && _colorData.ai
       ? _colorData
-      : await getColorDataFromImageUrl(url, isBatch);
+      : await getColorDataFromImage(
+        await getImageForColorAnalysis(url, fileBytes),
+        isBatch,
+      );
     return {
       colorData,
       colorSort: calculateColorSort(colorData),
@@ -141,13 +165,18 @@ export const parseAiColorResponse = (text?: string) => {
   }
 };
 
-export const getColorFromAI = async (
-  _url: string,
+const getColorFromAIForImage = async (
+  image: Buffer,
   isBatch?: boolean,
-) => {
-  const url = getOptimizedPhotoUrlForManipulation(_url, IS_PREVIEW);
-  const image = await getImageBase64FromUrl(url);
-  return parseAiColorResponse(
-    await generateOpenAiImageQuery(image, AI_COLOR_QUERY, isBatch),
-  );
-};
+) =>
+  parseAiColorResponse(await generateOpenAiImageQuery(
+    `data:image/jpeg;base64,${image.toString('base64')}`,
+    AI_COLOR_QUERY,
+    isBatch,
+  ));
+
+export const getColorFromAI = async (
+  url: string,
+  isBatch?: boolean,
+) =>
+  getColorFromAIForImage(await getImageForColorAnalysis(url), isBatch);
