@@ -40,6 +40,7 @@ export default function SignInForm({
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const [response, action] = useActionState(signInAction, undefined);
 
   const emailRef = useRef<HTMLInputElement>(null);
@@ -115,8 +116,13 @@ export default function SignInForm({
                 value={params.get(KEY_CALLBACK_URL) || PATH_ADMIN_PHOTOS}
               />}
           </div>
-          <SubmitButtonWithStatus disabled={!isFormValid}>
-            {appText.auth.signIn}
+          <SubmitButtonWithStatus
+            disabled={!isFormValid}
+            onFormStatusChange={setIsSigningIn}
+          >
+            {isSigningIn
+              ? appText.auth.signingIn
+              : appText.auth.signIn}
           </SubmitButtonWithStatus>
         </div>
       </form>

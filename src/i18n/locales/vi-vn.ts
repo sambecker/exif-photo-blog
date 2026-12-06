@@ -121,6 +121,7 @@ export const TEXT: I18N = {
   },
   auth: {
     signIn: 'Đăng nhập',
+    signingIn: 'Đang đăng nhập ...',
     signOut: 'Đăng xuất',
     email: 'Email quản trị',
     password: 'Mật khẩu quản trị',

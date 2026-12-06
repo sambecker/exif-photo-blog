@@ -121,6 +121,7 @@ export const TEXT: I18N = {
   },
   auth: {
     signIn: 'Iniciar sesión',
+    signingIn: 'Iniciando sesión ...',
     signOut: 'Cerrar sesión',
     email: 'Email del administrador',
     password: 'Contraseña del administrador',

@@ -121,6 +121,7 @@ export const TEXT: I18N = {
   },
   auth: {
     signIn: 'সাইন ইন',
+    signingIn: 'সাইন ইন হচ্ছে ...',
     signOut: 'সাইন আউট',
     email: 'অ্যাডমিন ইমেইল',
     password: 'অ্যাডমিন পাসওয়ার্ড',

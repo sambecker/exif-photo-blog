@@ -121,6 +121,7 @@ export const TEXT: I18N = {
   },
   auth: {
     signIn: '登录',
+    signingIn: '登录中 ...',
     signOut: '退出',
     email: '管理员邮箱',
     password: '管理员密码',

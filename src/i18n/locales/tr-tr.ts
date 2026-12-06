@@ -121,6 +121,7 @@ export const TEXT: I18N = {
   },
   auth: {
     signIn: 'Giriş Yap',
+    signingIn: 'Giriş yapılıyor ...',
     signOut: 'Çıkış Yap',
     email: 'Yönetici E-posta',
     password: 'Yönetici Şifre',

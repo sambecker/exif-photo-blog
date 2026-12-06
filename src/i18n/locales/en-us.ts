@@ -120,6 +120,7 @@ export const TEXT = {
   },
   auth: {
     signIn: 'Sign In',
+    signingIn: 'Signing in ...',
     signOut: 'Sign Out',
     email: 'Admin Email',
     password: 'Admin Password',
