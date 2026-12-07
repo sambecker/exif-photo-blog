@@ -27,6 +27,7 @@ import { PhotoFormData } from '@/photo/form';
 import FieldsetVisibility from '@/photo/visibility/FieldsetVisibility';
 import { Albums } from '@/album';
 import FieldsetAlbum from '@/album/FieldsetAlbum';
+import useWakeLock from '@/utility/useWakeLock';
 
 const UPLOAD_BATCH_SIZE = 2;
 
@@ -54,6 +55,8 @@ export default function AdminBatchUploadActions({
   onBatchActionComplete?: () => Promise<void>
 }) {
   const { updateAdminData } = useAppState();
+
+  useWakeLock(isAdding);
 
   const [showBulkSettings, setShowBulkSettings] = useState(false);
   const [tagErrorMessage, setTagErrorMessage] = useState('');
