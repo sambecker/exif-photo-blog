@@ -190,7 +190,10 @@ export default function AdminPhotosUpdateClient({
                 </>
                 : isPaused
                   ? <>Updates paused: {statusText}</>
-                  : <>Photo updates: {statusText}</>}
+                  : <>
+                    <span className="max-sm:hidden">Photo updates: </span>
+                    {statusText}
+                  </>}
             </div>
             {isUpdating
               ? <>Leave browser open until updates complete</>
