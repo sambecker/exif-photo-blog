@@ -273,7 +273,7 @@ export default function AdminAppMenu({
       {...{ isOpen, setIsOpen }}
       icon={<div className="relative w-full">
         <div className={`w-full ${HEIGHT_CLASS} overflow-hidden`}>
-          <div className={clsx(
+          <div data-admin-arrows className={clsx(
             'relative flex flex-col items-center gap-2',
             // Closed: show up arrow; open: slide to down
             // (icon 24px + gap 8px; center in 32px viewport)
@@ -297,8 +297,8 @@ export default function AdminAppMenu({
       sections={sections}
       ariaLabel="Admin Menu"
       classNameButtonOpen={clsx(
-        '[&>*>*]:translate-y-[4px]',
-        '[&>*>*]:duration-300',
+        '[&_[data-admin-arrows]]:translate-y-[4px]',
+        '[&_[data-admin-arrows]]:duration-300',
       )}
     />
   );
