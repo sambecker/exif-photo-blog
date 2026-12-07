@@ -19,6 +19,7 @@ import {
 import IconPlay from '@/components/icons/IconPlay';
 import IconPause from '@/components/icons/IconPause';
 import Spinner from '@/components/Spinner';
+import useWakeLock from '@/utility/useWakeLock';
 
 const SYNC_BATCH_SIZE_MAX = 3;
 
@@ -44,6 +45,8 @@ export default function AdminPhotosUpdateClient({
   const [error, setError] = useState<Error>();
   const [isUpdating, setIsUpdating] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+
+  useWakeLock(isUpdating);
 
   const router = useRouter();
 

@@ -15,6 +15,7 @@ import { revalidateAdminAfterUploadAction } from '@/admin/actions';
 import { PATH_ADMIN_UPLOADS, pathForAdminUploadUrl } from '@/app/path';
 import { uploadTempPhotoFromClient } from '@/photo/storage';
 import { isAbortError } from '@/utility/abort';
+import useWakeLock from '@/utility/useWakeLock';
 
 export default function UploadStateProvider({
   children,
@@ -29,6 +30,8 @@ export default function UploadStateProvider({
   const uploadAbortRef = useRef<AbortController | null>(null);
   const [uploadState, _setUploadState] = useState(INITIAL_UPLOAD_STATE);
   const [hideUploadPanel, setHideUploadPanel] = useState(false);
+
+  useWakeLock(uploadState.isUploading);
 
   const startUpload = useCallback(() =>
     new Promise<boolean>(resolve => {
@@ -108,14 +111,13 @@ export default function UploadStateProvider({
         }
       })
       .catch(error => {
-        if (isAbortError(error)) {
-          throw error;
+        if (!isAbortError(error)) {
+          setUploadState({
+            isUploading: false,
+            uploadError: error.message,
+          });
         }
-        console.error(error);
-        setUploadState({
-          isUploading: false,
-          uploadError: error.message,
-        });
+        throw error;
       })
   , [pathname, router, setUploadState]);
 

@@ -207,7 +207,7 @@ export default function ImageInput({
                   }
                 } catch (error) {
                   if (!isAbortError(error)) {
-                    throw error;
+                    console.error(error);
                   }
                 } finally {
                   if (abortSignal?.aborted && inputRef.current) {
