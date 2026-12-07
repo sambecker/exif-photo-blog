@@ -93,6 +93,7 @@ export default function AdminAppConfigurationClient({
   hasImageQuality,
   imageQuality,
   isBlurEnabled,
+  isLibraryFolderPlaceholderBlurEnabled,
   // AI
   isVercelDeployment,
   hasOpenaiSecretKey,
@@ -738,7 +739,21 @@ export default function AdminAppConfigurationClient({
             Set environment variable to {'"1"'} to prevent
             image blur data being stored and displayed
             {renderEnvVars(['NEXT_PUBLIC_DISABLE_BLUR'])}
-          </ChecklistRow> 
+          </ChecklistRow>
+          <ChecklistRow
+            title="Library folder blur"
+            status={isLibraryFolderPlaceholderBlurEnabled}
+            optional
+          >
+            Set environment variable to {'"1"'} to show blur
+            placeholders on {renderLink(PATH_LIBRARY)} folder
+            preview photos. Increases ISR page size and may
+            exceed Vercel&apos;s ~19MB limit on large catalogs,
+            especially with out-of-date blur data
+            {renderEnvVars([
+              'NEXT_PUBLIC_LIBRARY_FOLDER_PLACEHOLDER_BLUR',
+            ])}
+          </ChecklistRow>
         </>;
       case 'Categories':
         return <>

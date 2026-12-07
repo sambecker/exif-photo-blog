@@ -1,6 +1,7 @@
 import {
   CATEGORY_VISIBILITY,
   HIDE_TAGS_WITH_ONE_PHOTO,
+  LIBRARY_FOLDER_PLACEHOLDER_BLUR,
 } from '@/app/config';
 import {
   PREFIX_RECENTS,
@@ -222,9 +223,13 @@ export const getLibraryFolderRows = async (
           caption: query.caption,
           path: query.path,
           count: query.count,
-          // Omit blurData so /library ISR stays under Vercel's 19MB page limit
-          photos: (folderPhotos[photoIndex++] ?? [])
-            .map(({ blurData: _blurData, ...photo }) => photo),
+          // Omit blurData by default so /library ISR stays under
+          // Vercel's ~19MB page limit; enable via
+          // NEXT_PUBLIC_LIBRARY_FOLDER_PLACEHOLDER_BLUR
+          photos: LIBRARY_FOLDER_PLACEHOLDER_BLUR
+            ? folderPhotos[photoIndex++] ?? []
+            : (folderPhotos[photoIndex++] ?? [])
+              .map(({ blurData: _blurData, ...photo }) => photo),
         }))
         .filter(folder => folder.photos.length > 0),
     }))

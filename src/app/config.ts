@@ -271,6 +271,8 @@ export const BLUR_ENABLED =
   process.env.NEXT_PUBLIC_DISABLE_BLUR !== '1' &&
   // Legacy environment variable
   process.env.NEXT_PUBLIC_BLUR_DISABLED !== '1';
+export const LIBRARY_FOLDER_PLACEHOLDER_BLUR =
+  process.env.NEXT_PUBLIC_LIBRARY_FOLDER_PLACEHOLDER_BLUR === '1';
 
 // AI
 
@@ -537,6 +539,7 @@ export const APP_CONFIGURATION = {
   hasImageQuality: Boolean(process.env.NEXT_PUBLIC_IMAGE_QUALITY),
   imageQuality: IMAGE_QUALITY,
   isBlurEnabled: BLUR_ENABLED,
+  isLibraryFolderPlaceholderBlurEnabled: LIBRARY_FOLDER_PLACEHOLDER_BLUR,
   // AI
   isVercelDeployment: IS_VERCEL_DEPLOYMENT,
   hasOpenaiSecretKey: Boolean(OPENAI_SECRET_KEY),

@@ -1,8 +1,13 @@
 'use client';
 
 import {
+  BLUR_ENABLED,
+  LIBRARY_FOLDER_PLACEHOLDER_BLUR,
+} from '@/app/config';
+import {
   Photo,
   altTextForPhoto,
+  doesPhotoNeedBlurCompatibility,
 } from '@/photo';
 import Badge from '@/components/Badge';
 import clsx from 'clsx/lite';
@@ -209,9 +214,25 @@ function FolderPhotoImage({
   size?: 'small' | 'medium' | 'large'
 }) {
   // Raw <img> avoids next/image client JS + decode() overhead across
-  // hundreds of tiny folder tiles; still hit the optimizer at w=200
+  // hundreds of tiny folder tiles; still hit the optimizer at w=200.
+  // Blur sits underneath without React load-state (keeps tiles cheap).
+  const hasBlur = BLUR_ENABLED &&
+    LIBRARY_FOLDER_PLACEHOLDER_BLUR &&
+    Boolean(photo.blurData);
   return (
     <div className={clsx('flex relative', className)}>
+      {hasBlur &&
+        <img
+          src={photo.blurData}
+          alt=""
+          aria-hidden
+          className={clsx(
+            classNameImage,
+            'absolute inset-0',
+            doesPhotoNeedBlurCompatibility(photo) &&
+              'blur-[4px] scale-[1.05]',
+          )}
+        />}
       <img
         {...getOptimizedNextImageProps({
           imageUrl: photo.url,
@@ -225,7 +246,8 @@ function FolderPhotoImage({
         alt={altTextForPhoto(photo)}
         className={clsx(
           classNameImage,
-          'bg-gray-400/20 dark:bg-gray-950/25',
+          'relative',
+          !hasBlur && 'bg-gray-400/20 dark:bg-gray-950/25',
         )}
         loading="lazy"
         decoding="async"

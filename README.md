@@ -111,6 +111,7 @@ See FAQ for [limitations of local development](#can-i-work-locally-without-acces
 - `NEXT_PUBLIC_PRESERVE_ORIGINAL_UPLOADS = 1` prevents photo uploads being compressed before storing (originals up to 100 MB are supported)
 - `NEXT_PUBLIC_IMAGE_QUALITY = 1-100` controls the quality of large photos
 - `NEXT_PUBLIC_DISABLE_BLUR = 1` prevents image blur data being stored and displayed (potentially useful for limiting Postgres usage)
+- `NEXT_PUBLIC_LIBRARY_FOLDER_PLACEHOLDER_BLUR = 1` enables blur placeholders on `/library` folder preview photos (increases ISR page size—large catalogs may exceed Vercel's ~19MB limit, especially with out-of-date blur data)
 
 ### AI content generation
 
