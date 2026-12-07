@@ -74,7 +74,7 @@ export default function SwitcherItem({
   const className = clsx(
     'link',
     'flex items-center justify-center',
-    naked && 'rounded-lg',
+    naked && 'rounded-xl',
     `${widthClass} ${HEIGHT_CLASS}`,
     isInteractive && 'cursor-pointer',
     isInteractive && (naked

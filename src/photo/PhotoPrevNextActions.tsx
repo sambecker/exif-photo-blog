@@ -45,7 +45,7 @@ const ICON_CLASSNAME = clsx(
 // sm+ stays text ("Prev" / "Next").
 const ICON_BUTTON_LAYOUT_CLASSNAME = clsx(
   'max-sm:inline-flex max-sm:items-center max-sm:justify-center',
-  'max-sm:w-[42px] max-sm:h-[32px] max-sm:rounded-lg',
+  'max-sm:w-[42px] max-sm:h-[32px] max-sm:rounded-xl',
   // LinkWithLoaderBackground adds its own padding and offset
   'max-sm:mx-0! max-sm:my-0! max-sm:px-0! max-sm:py-0!',
 );

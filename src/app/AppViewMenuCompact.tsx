@@ -177,7 +177,7 @@ export default function AppViewMenuCompact({
           classNameButton={clsx(
             'inline-flex items-center',
             HEIGHT_CLASS,
-            'rounded-md',
+            'rounded-xl',
             isViewActive || isOpen
               ? 'text-main!'
               : 'text-gray-400! dark:text-gray-600!',
