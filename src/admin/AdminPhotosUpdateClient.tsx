@@ -20,6 +20,7 @@ import IconPlay from '@/components/icons/IconPlay';
 import IconPause from '@/components/icons/IconPause';
 import Spinner from '@/components/Spinner';
 import useWakeLock from '@/utility/useWakeLock';
+import useDocumentTitle from '@/utility/useDocumentTitle';
 
 const SYNC_BATCH_SIZE_MAX = 3;
 
@@ -47,6 +48,14 @@ export default function AdminPhotosUpdateClient({
   const [isPaused, setIsPaused] = useState(false);
 
   useWakeLock(isUpdating);
+
+  const updatingCount = photoIdsSyncing.length ||
+    Math.min(updateCount, SYNC_BATCH_SIZE_MAX);
+  const updatingStatusText = isUpdating
+    ? `${updatingCount} of ${updateCount} photos updating`
+    : undefined;
+
+  useDocumentTitle(updatingStatusText);
 
   const router = useRouter();
 
@@ -186,11 +195,7 @@ export default function AdminPhotosUpdateClient({
           <div className="space-y-1.5">
             <div className="font-bold">
               {isUpdating
-                ? <>
-                  {photoIdsSyncing.length ||
-                    Math.min(updateCount, SYNC_BATCH_SIZE_MAX)} of{' '}
-                  {updateCount} photos updating
-                </>
+                ? updatingStatusText
                 : isPaused
                   ? <>Updates paused: {statusText}</>
                   : <>
