@@ -114,11 +114,11 @@ export default function UploadStateProvider({
         if (isAbortError(error)) {
           throw error;
         }
-        console.error(error);
         setUploadState({
           isUploading: false,
           uploadError: error.message,
         });
+        throw error;
       })
   , [pathname, router, setUploadState]);
 
