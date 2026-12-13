@@ -6,7 +6,7 @@ https://github.com/sambecker/exif-photo-blog/assets/169298/4253ea54-558a-4358-88
 
 > [!NOTE]
 > **PR Submissions**
-> Please include a brief, human-written justification for any AI-generated PRs. Please explain the purpose of the submission, and who it's for, in 2 sentences or less.
+> Please include a brief, human-written justification for any AI-generated PRs. Explain the purpose of the submission, and who it's for, in 2 sentences or less.
 
 🎬&nbsp;&nbsp;Example sites
 -
