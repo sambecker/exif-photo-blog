@@ -257,27 +257,35 @@ export default function PhotoExpressive({
     showFilmContent ||
     showPlaceContent ||
     showExifContent;
-  const hasNonDateContent =
-    hasTitleContent ||
-    hasMetaContent;
+  const renderAdminMenu =
+    <AdminPhotoMenu {...{
+      photo,
+      revalidatePhoto,
+      includeFavorite: includeFavoriteInAdminMenu,
+      showKeyCommands: showAdminKeyCommands,
+    }} />;
 
   const renderPhotoLink =
     <div className={clsx(
       PHOTO_TITLE_SERIF && 'mb-1.5 md:mb-5',
     )}>
-      <PhotoLink
-        photo={photo}
-        className={clsx(
-          PHOTO_TITLE_SERIF
-            ? clsx(
-              'font-serif',
-              'text-[1.25rem] sm:text-[1.5rem] leading-[1.2]',
-            )
-            : 'font-bold grow',
-          UPPERCASE_TITLES && 'uppercase',
-        )}
-        prefetch={prefetch}
-      />
+      {/* Shared type metrics so ••• vertical-align uses the title, not body */}
+      <span className={clsx(
+        PHOTO_TITLE_SERIF
+          ? 'font-serif text-[1.25rem] sm:text-[1.5rem] leading-[1.2]'
+          : 'font-bold',
+        UPPERCASE_TITLES && 'uppercase',
+      )}>
+        <PhotoLink
+          photo={photo}
+          prefetch={prefetch}
+        />
+        {/* Trail the last title word (outside the link so ••• stays clickable) */}
+        {!isEditingTitles && isUserSignedIn &&
+          <span className="ms-1.5 md:ms-4 inline-flex items-center align-middle -translate-y-0.5">
+            {renderAdminMenu}
+          </span>}
+      </span>
     </div>;
 
   // Desktop matte inset (md+); mobile stays full-width like unmatted PhotoLarge
@@ -344,35 +352,32 @@ export default function PhotoExpressive({
       </div>
     </div>;
 
-  const renderAdminMenu = (placement?: 'down-right') =>
-    <AdminPhotoMenu {...{
-      photo,
-      revalidatePhoto,
-      includeFavorite: includeFavoriteInAdminMenu,
-      showKeyCommands: showAdminKeyCommands,
-      // Meta on left: drop below the trigger and extend toward the photo
-      ...placement === 'down-right' && {
-        side: 'bottom',
-        align: 'start',
-      },
-    }} />;
-
   const photoContainerClassName = clsx(
     // Mobile: full-width within site margins (PhotoLarge); md+: matted 3:2
     'w-full',
     'md:flex md:items-center md:justify-center md:aspect-3/2',
   );
 
-  const metaAlignClass = metaSide === 'left'
-    ? 'md:text-right md:items-end'
-    : 'md:text-left md:items-start';
+  const showAbsoluteAdminMenu =
+    !isEditingTitles &&
+    !hasTitle &&
+    isUserSignedIn;
 
   const renderMeta =
     <DivDebugBaselineGrid className={clsx(
+      // Anchor untitled ••• to the top of the whole meta stack (not the EXIF column)
+      'relative',
       'flex flex-col gap-y-2 md:gap-y-baseline',
       'w-full',
-      metaAlignClass,
+      'md:text-left md:items-start',
+      // pr clears the trigger; pt optically raises it 2px without escaping
+      // MaskedScroll overflow (negative translate would clip)
+      showAbsoluteAdminMenu && 'pr-7 pt-0.5',
     )}>
+      {showAbsoluteAdminMenu &&
+        <div className="absolute top-0 right-0 z-10">
+          {renderAdminMenu}
+        </div>}
       <div className={clsx(
         'w-full min-w-0',
         'grid grid-cols-2 md:grid-cols-1',
@@ -380,16 +385,6 @@ export default function PhotoExpressive({
         'gap-y-2 md:gap-y-baseline',
       )}>
         <div className="pr-3 md:pr-0 min-w-0">
-          {!isEditingTitles &&
-            <div className={clsx(
-              // Mirror corners:
-              // top-right when meta is right, top-left when left
-              // (avoid flex on this parent — it disables float)
-              'hidden md:block',
-              metaSide === 'left' ? 'float-start' : 'float-end',
-            )}>
-              {renderAdminMenu(metaSide === 'left' ? 'down-right' : undefined)}
-            </div>}
           {isEditingTitles
             ? <div className={clsx(
               'space-y-2 mb-2 w-full',
@@ -428,15 +423,9 @@ export default function PhotoExpressive({
               />
             </div>
             : hasTitle && !titleInMetaStack && renderPhotoLink}
-          <div className={clsx(
-            'space-y-1.5 md:space-y-baseline',
-            // Keep the column width so right-aligned text can ellipsize
-            metaSide === 'left' &&
-              'md:flex md:flex-col md:items-end md:w-full md:min-w-0',
-            metaSide === 'left' && 'md:*:max-w-full md:*:min-w-0',
-          )}>
+          <div className="space-y-1.5 md:space-y-baseline">
             {titleInMetaStack && renderPhotoLink}
-            {!isEditingTitles && photo.caption &&
+            {!isEditingTitles && hasCaption &&
               <div className={clsx(
                 'text-medium',
                 UPPERCASE_TITLES && 'uppercase',
@@ -450,19 +439,9 @@ export default function PhotoExpressive({
               showPlaceContent ||
               showTagsContent
             ) &&
-              <div className={clsx(
-                metaSide === 'left' &&
-                  'md:flex md:flex-col md:items-end md:w-full md:min-w-0',
-                metaSide === 'left' && 'md:*:max-w-full md:*:min-w-0',
-              )}>
+              <div>
                 {(showCameraContent || showLensContent) &&
-                  <div className={clsx(
-                    'flex flex-col w-full min-w-0',
-                    metaSide === 'left'
-                      // eslint-disable-next-line @stylistic/max-len
-                      ? 'md:*:self-end md:*:max-w-full md:*:min-w-0 *:self-start'
-                      : '*:self-start',
-                  )}>
+                  <div className="flex flex-col w-full min-w-0 *:self-start">
                     {showCameraContent &&
                       <PhotoCamera
                         camera={camera}
@@ -501,38 +480,22 @@ export default function PhotoExpressive({
                     tags={tags}
                     contrast="medium"
                     prefetch={prefetchRelatedLinks}
-                    className={metaSide === 'left'
-                      ? 'md:items-end md:*:max-w-full md:*:min-w-0'
-                      : undefined}
                   />}
               </div>}
           </div>
         </div>
         <div className={clsx(
-          'relative',
           'space-y-1.5 md:space-y-baseline',
-          // Mobile: left-align with date in column 2; md+ follows meta side.
-          // Full width on the left so right-aligned rows can ellipsize.
+          // Mobile: left-align with date in column 2; md+ left-aligned on both sides
           'flex flex-col items-start w-full min-w-0',
-          metaSide === 'left'
-            ? 'md:items-end md:*:max-w-full md:*:min-w-0'
-            : 'md:items-start',
+          'md:items-start',
           !hasTitleContent && !hasMetaContent && 'md:-mt-baseline',
-          // Room for absolutely positioned ••• (float is ignored inside flex)
-          isUserSignedIn && !isEditingTitles && 'max-md:pr-7',
         )}>
-          {!isEditingTitles &&
-            <div className="absolute top-0 right-0 z-10 md:hidden">
-              {renderAdminMenu()}
-            </div>}
           {showExifContent &&
             <>
               <ul className="text-medium">
                 {(photo.focalLength || photo.fNumberFormatted) &&
-                  <li className={clsx(
-                    'flex gap-x-3',
-                    metaSide === 'left' && 'md:justify-end',
-                  )}>
+                  <li className="flex gap-x-3">
                     {focalLengthLink && (has35mmEquivalent
                       ? <Tooltip
                         content={`${appText.tooltip['35mm']}: ${
@@ -565,10 +528,7 @@ export default function PhotoExpressive({
                   photo.exposureCompensationFormatted ||
                   ALWAYS_SHOW_EXPOSURE_COMP
                 ) &&
-                  <li className={clsx(
-                    'flex gap-x-3',
-                    metaSide === 'left' && 'md:justify-end',
-                  )}>
+                  <li className="flex gap-x-3">
                     {photo.exposureTimeFormatted &&
                       <span>{photo.exposureTimeFormatted}</span>}
                     {photo.isoFormatted &&
@@ -602,13 +562,7 @@ export default function PhotoExpressive({
             </>}
           <PhotoDate
             photo={photo}
-            className={clsx(
-              'text-medium',
-              // Clear space for floated admin menu
-              !hasNonDateContent && isUserSignedIn && (
-                metaSide === 'left' ? 'md:pl-7' : 'md:pr-7'
-              ),
-            )}
+            className="text-medium"
             timezone={null}
             hideTime={!SHOW_TAKEN_AT_TIME}
           />
@@ -628,7 +582,6 @@ export default function PhotoExpressive({
           <div className={clsx(
             'flex gap-1 translate-y-[0.5px]',
             'translate-x-[-2.5px]',
-            metaSide === 'left' && 'md:translate-x-[2.5px]',
           )}>
             {showZoomControls &&
               <LoaderButton
@@ -669,6 +622,8 @@ export default function PhotoExpressive({
     >
       <div className={clsx(
         'w-full max-w-[1400px]',
+        // Extra inset beyond the page shell so both meta sides breathe
+        'md:px-8 lg:px-14',
         'flex flex-col items-center',
         'max-md:gap-2',
         'md:flex-row md:justify-center',
@@ -692,10 +647,19 @@ export default function PhotoExpressive({
         <div className={clsx(
           'w-full min-w-0',
           'md:relative md:w-48 md:shrink-0 md:self-stretch lg:w-56',
+          // Pull captions/exif into the matte for ~48px text↔photo gap on both sides
+          // (right was ~62px, left ~24px — split the difference)
+          metaSide === 'left'
+            ? 'md:-mr-6 lg:-mr-10'
+            : 'md:-ml-[38px] lg:-ml-[54px]',
         )}>
           <div className={clsx(
             'w-full',
             'md:absolute md:inset-0 md:flex md:items-center',
+            // Left meta is left-aligned: slight outer inset so text sits nearer the photo
+            // (absolute child ignores parent padding, so apply inset here).
+            // Keep lighter than before so left gap matches right at ~48px.
+            metaSide === 'left' && 'lg:left-4',
           )}>
             <MaskedScroll
               direction="vertical"
