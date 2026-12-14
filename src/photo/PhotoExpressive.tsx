@@ -282,18 +282,8 @@ export default function PhotoExpressive({
         />
         {/* Trail the last title word (outside the link so ••• stays clickable) */}
         {!isEditingTitles && isUserSignedIn &&
-          <span className="ms-1.5 md:ms-4 inline-flex h-[1lh] items-center align-middle">
-            <AdminPhotoMenu {...{
-              photo,
-              revalidatePhoto,
-              includeFavorite: includeFavoriteInAdminMenu,
-              showKeyCommands: showAdminKeyCommands,
-              // Flex-center the glyph; kill default py/leading that baseline-aligns low
-              classNameButton: clsx(
-                'inline-flex items-center justify-center',
-                'py-0! leading-none',
-              ),
-            }} />
+          <span className="ms-1.5 md:ms-4 inline-flex items-center align-middle -translate-y-0.5">
+            {renderAdminMenu}
           </span>}
       </span>
     </div>;
@@ -368,12 +358,26 @@ export default function PhotoExpressive({
     'md:flex md:items-center md:justify-center md:aspect-3/2',
   );
 
+  const showAbsoluteAdminMenu =
+    !isEditingTitles &&
+    !hasTitle &&
+    isUserSignedIn;
+
   const renderMeta =
     <DivDebugBaselineGrid className={clsx(
+      // Anchor untitled ••• to the top of the whole meta stack (not the EXIF column)
+      'relative',
       'flex flex-col gap-y-2 md:gap-y-baseline',
       'w-full',
       'md:text-left md:items-start',
+      // pr clears the trigger; pt optically raises it 2px without escaping
+      // MaskedScroll overflow (negative translate would clip)
+      showAbsoluteAdminMenu && 'pr-7 pt-0.5',
     )}>
+      {showAbsoluteAdminMenu &&
+        <div className="absolute top-0 right-0 z-10">
+          {renderAdminMenu}
+        </div>}
       <div className={clsx(
         'w-full min-w-0',
         'grid grid-cols-2 md:grid-cols-1',
@@ -421,7 +425,7 @@ export default function PhotoExpressive({
             : hasTitle && !titleInMetaStack && renderPhotoLink}
           <div className="space-y-1.5 md:space-y-baseline">
             {titleInMetaStack && renderPhotoLink}
-            {!isEditingTitles && photo.caption &&
+            {!isEditingTitles && hasCaption &&
               <div className={clsx(
                 'text-medium',
                 UPPERCASE_TITLES && 'uppercase',
@@ -481,19 +485,12 @@ export default function PhotoExpressive({
           </div>
         </div>
         <div className={clsx(
-          'relative',
           'space-y-1.5 md:space-y-baseline',
           // Mobile: left-align with date in column 2; md+ left-aligned on both sides
           'flex flex-col items-start w-full min-w-0',
           'md:items-start',
           !hasTitleContent && !hasMetaContent && 'md:-mt-baseline',
-          // Room for absolutely positioned ••• when there is no title to trail
-          isUserSignedIn && !isEditingTitles && !hasTitle && 'pr-7',
         )}>
-          {!isEditingTitles && !hasTitle &&
-            <div className="absolute top-0 right-0 z-10">
-              {renderAdminMenu}
-            </div>}
           {showExifContent &&
             <>
               <ul className="text-medium">
