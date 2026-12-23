@@ -469,6 +469,12 @@ Vercel Postgres can be switched to another Postgres-compatible, pooling provider
 1. Ensure connection string is set to "Transaction Mode" via port `6543`
 2. Disable SSL by setting `DISABLE_POSTGRES_SSL = 1`
 
+### Prisma Postgres
+[Prisma Postgres](https://www.prisma.io/postgres) is a hosted Postgres database from Prisma, so it works like the other providers here: you point `POSTGRES_URL` at a remote, pooled database. It is not a local development tool.
+
+1. Ensure connection string uses the pooled host, `pooled.db.prisma.io`, via port `5432`
+2. Keep SSL enabled by leaving `DISABLE_POSTGRES_SSL` unset
+
 💬 &nbsp;&nbsp;I18N
 -
 
