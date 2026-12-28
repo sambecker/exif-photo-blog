@@ -8,6 +8,7 @@ import {
   getUniqueTags,
 } from '@/photo/query';
 import { getAlbumsWithMeta } from '@/album/query';
+import { isTagFavs } from '@/tag';
 
 export const runtime = 'nodejs';
 
@@ -29,7 +30,9 @@ export async function GET() {
     ]);
 
   return Response.json({
-    tags: tags.map(({ tag, count }) => ({ tag, count })),
+    tags: tags
+      .filter(({ tag }) => !isTagFavs(tag))
+      .map(({ tag, count }) => ({ tag, count })),
     albums: albums.map(({ album, count }) => ({
       title: album.title,
       subhead: album.subhead,
@@ -48,7 +51,7 @@ export async function GET() {
     recentPublished: recent.map(({ title, caption, tags }) => ({
       title: title ?? '',
       caption: caption ?? '',
-      tags,
+      tags: tags.filter(tag => !isTagFavs(tag)),
     })),
   }, { headers: { 'Cache-Control': 'no-store' } });
 }

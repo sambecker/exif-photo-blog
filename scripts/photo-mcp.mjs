@@ -75,7 +75,8 @@ server.registerTool('get_photo', {
   if (preview.ok) {
     content.push({
       type: 'image',
-      mimeType: preview.headers.get('content-type') || 'image/jpeg',
+      // Optimized previews are always jpg
+      mimeType: 'image/jpeg',
       data: Buffer.from(await preview.arrayBuffer()).toString('base64'),
     });
   }
