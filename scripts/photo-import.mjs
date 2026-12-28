@@ -48,6 +48,73 @@ const expandPath = path => path.startsWith('~/')
   ? resolve(homedir(), path.slice(2))
   : resolve(path);
 
+// Signed-in client for the site's admin API
+export const connect = async base => {
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD');
+  }
+  const cookie = await signIn(base, ADMIN_EMAIL, ADMIN_PASSWORD);
+  const request = async (method, path, data) => {
+    const response = await fetch(new URL(path, base), {
+      method,
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      ...data !== undefined && { body: JSON.stringify(data) },
+    });
+    if (!response.ok) {
+      throw new Error(
+        `${method} ${path}: HTTP ${response.status} ${await response.text()}`,
+      );
+    }
+    return response.json();
+  };
+  return { base, cookie, request };
+};
+
+// Upload a local file directly to storage, then add it as a photo
+export const uploadFile = async (
+  { base, cookie, request },
+  file,
+  { title, tags, visibility } = {},
+) => {
+  const bytes = await readFile(expandPath(file));
+  const {
+    uploadUrl,
+    contentType,
+    putUrl,
+    pathname,
+    handleUploadUrl,
+  } = await request(
+    'POST', '/api/import/presign', { extension: extname(file).slice(1) },
+  );
+  let url = uploadUrl;
+  if (handleUploadUrl) {
+    // Vercel Blob: client token from the admin upload endpoint
+    const { upload } = await import('@vercel/blob/client');
+    ({ url } = await upload(pathname, bytes, {
+      access: 'public',
+      contentType,
+      handleUploadUrl: new URL(handleUploadUrl, base).href,
+      headers: { Cookie: cookie },
+    }));
+  } else {
+    const uploaded = await fetch(putUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': contentType },
+      body: bytes,
+    });
+    if (!uploaded.ok) {
+      throw new Error(`Storage PUT: HTTP ${uploaded.status}`);
+    }
+  }
+  return request('POST', '/api/import/add', {
+    uploadUrl: url,
+    title,
+    tags,
+    visibility,
+  });
+};
+
 const main = async () => {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -70,66 +137,18 @@ const main = async () => {
     );
   }
 
-  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
-    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD');
-  }
-  const cookie = await signIn(values.base, ADMIN_EMAIL, ADMIN_PASSWORD);
-  const request = async (method, path, data) => {
-    const response = await fetch(new URL(path, values.base), {
-      method,
-      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
-      ...data !== undefined && { body: JSON.stringify(data) },
-    });
-    if (!response.ok) {
-      throw new Error(
-        `${method} ${path}: HTTP ${response.status} ${await response.text()}`,
-      );
-    }
-    return response.json();
-  };
+  const api = await connect(values.base);
 
   if (command === 'list') {
     const query = values.visibility
       ? `?${new URLSearchParams({ visibility: values.visibility })}`
       : '';
-    const result = await request('GET', `/api/photos/list${query}`);
+    const result = await api.request('GET', `/api/photos/list${query}`);
     console.log(JSON.stringify(result));
     return;
   }
 
-  const bytes = await readFile(expandPath(file));
-  const {
-    uploadUrl,
-    contentType,
-    putUrl,
-    pathname,
-    handleUploadUrl,
-  } = await request(
-    'POST', '/api/import/presign', { extension: extname(file).slice(1) },
-  );
-  let url = uploadUrl;
-  if (handleUploadUrl) {
-    // Vercel Blob: client token from the admin upload endpoint
-    const { upload } = await import('@vercel/blob/client');
-    ({ url } = await upload(pathname, bytes, {
-      access: 'public',
-      contentType,
-      handleUploadUrl: new URL(handleUploadUrl, values.base).href,
-      headers: { Cookie: cookie },
-    }));
-  } else {
-    const uploaded = await fetch(putUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': contentType },
-      body: bytes,
-    });
-    if (!uploaded.ok) {
-      throw new Error(`Storage PUT: HTTP ${uploaded.status}`);
-    }
-  }
-  const photo = await request('POST', '/api/import/add', {
-    uploadUrl: url,
+  const photo = await uploadFile(api, file, {
     title: values.title,
     visibility: values.visibility,
   });

@@ -3,6 +3,7 @@ import {
   convertFormDataToPhotoDbInsert,
   getTakenAtOffsetMsForForm,
 } from '@/photo/form';
+import { applyPhotoEdit } from '@/photo/edit';
 
 const PHOTO: Partial<Photo> = {
   takenAt: new Date('2025-01-01 12:00:00'),
@@ -71,5 +72,35 @@ describe('digital zoom form conversion', () => {
       expect(convertFormDataToPhotoDbInsert({ digitalZoomRatio })
         .digitalZoomRatio).toBeUndefined();
     }
+  });
+});
+
+describe('API photo edit', () => {
+  const photo = {
+    title: 'Old',
+    caption: 'Caption',
+    tags: ['beach', 'favs'],
+    hidden: true,
+    excludeFromFeeds: false,
+  } as Photo;
+  it('leaves omitted fields and favorite unchanged', () => {
+    expect(applyPhotoEdit(photo, { tags: ['Sunset Beach', 'sunset beach'] }))
+      .toMatchObject({
+        title: 'Old',
+        tags: ['sunset-beach', 'favs'],
+        hidden: true,
+      });
+  });
+  it('clears blank text, sets favorite, and publishes', () => {
+    expect(applyPhotoEdit(photo, {
+      caption: ' ',
+      favorite: false,
+      visibility: 'default',
+    })).toMatchObject({
+      caption: undefined,
+      tags: ['beach'],
+      hidden: false,
+      excludeFromFeeds: false,
+    });
   });
 });

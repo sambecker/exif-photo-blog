@@ -57,6 +57,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@next/bundle-analyzer": "16.5.3",
     "@next/eslint-plugin-next": "16.5.3",
     "@stylistic/eslint-plugin": "^6.1.0",
