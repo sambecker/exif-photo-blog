@@ -44,3 +44,36 @@ To keep credentials off plain HTTP, `--base` must use `https://`, except for
 `localhost`, `127.0.0.1`, and `[::1]`.
 
 For proxies, Node 24 supports `HTTPS_PROXY` with `node --use-env-proxy`.
+
+# MCP server
+
+`photo-mcp.mjs` runs a local [MCP](https://modelcontextprotocol.io) server over
+stdio so AI agents can manage photos with the same admin sign-in as
+`photo-import.mjs` (no extra server setup). It loads
+`@modelcontextprotocol/sdk` from this repo's dev dependencies.
+
+```sh
+claude mcp add photos \
+  -e ADMIN_EMAIL=admin@example.com -e ADMIN_PASSWORD=... \
+  -- node /path/to/exif-photo-blog/scripts/photo-mcp.mjs \
+  --base https://photos.example.com
+```
+
+Tools:
+
+- `site_vocabulary`: existing tags, albums, recipes, cameras, lenses, and
+  films, plus recent published titles, captions, and tags
+  (`GET /api/photos/vocabulary`)
+- `list_photos`, `list_uploads`: photos (optionally by visibility) and pending
+  uploads (`GET /api/photos/list`, `GET /api/import/uploads`)
+- `get_photo`: editable fields, EXIF, and a 640px preview image
+  (`GET /api/photos/[photoId]`)
+- `update_photo`: edit title, caption, semantic description, tags, albums,
+  favorite, or visibility (`PATCH /api/photos/[photoId]`); omitted fields are
+  unchanged, and `tags`/`albums` replace existing lists
+- `upload_photo`, `add_upload`: add a local file or a pending upload as a photo,
+  private by default
+
+There is no delete tool; delete photos from the admin dashboard.
+Set `PHOTO_AGENT_GUIDE` to a local markdown file to add your own instructions
+(naming, tagging, people, places) to the server's instructions for agents.

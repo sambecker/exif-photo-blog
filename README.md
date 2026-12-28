@@ -182,6 +182,8 @@ Uploads are private by default (`--visibility default` sets the same options as 
 
 See [script notes](scripts/README.md) for details.
 
+To let AI agents (e.g., Claude Code) browse, upload, edit, and publish photos, run the local [MCP server](scripts/README.md#mcp-server) with the same credentials.
+
 ### Categories
 - `NEXT_PUBLIC_CATEGORY_VISIBILITY`
   - Comma-separated value controlling which photo sets appear in grid sidebar and CMD-K menu, and in what order. For example, you could move cameras above tags, and hide film simulations, by updating to `cameras,tags,lenses,recipes`.
